@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Export</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.3.0/github-markdown-dark.min.css">
+  <script>
+      window.MathJax = {
+          loader: { load: ['[tex]/ams', '[tex]/boldsymbol'] },
+          tex: {
+              inlineMath: [['$', '$'], ['\\(', '\\)']],
+              displayMath: [['$$', '$$'], ['\\[', '\\]']],
+              processEscapes: true,
+              packages: { '[+]': ['ams', 'boldsymbol'] }
+          }
+      };
+  </script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.6.0/dist/mermaid.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.5.2/abcjs-basic-min.js"></script>
+  <style>
+      html {
+          background-color: #0d1117;
+      }
+      body {
+          margin: 0;
+          background-color: #0d1117;
+          color: #c9d1d9;
+      }
+      .markdown-body {
+          box-sizing: border-box;
+          min-width: 200px;
+          max-width: 100%;
+          width: fit-content;
+          margin: 0 auto;
+          padding: 45px;
+          background-color: #0d1117;
+          color: #c9d1d9;
+      }
+      .markdown-body > p,
+      .markdown-body > ul,
+      .markdown-body > ol,
+      .markdown-body > blockquote,
+      .markdown-body > h1,
+      .markdown-body > h2,
+      .markdown-body > h3,
+      .markdown-body > h4,
+      .markdown-body > h5,
+      .markdown-body > h6,
+      .markdown-body > pre,
+      .markdown-body > table,
+      .markdown-body > details,
+      .markdown-body > dl,
+      .markdown-body > hr {
+          max-width: 980px;
+          margin-left: auto !important;
+          margin-right: auto !important;
+      }
+
+
+      /* Syntax Highlighting */
+      .hljs-doctag, .hljs-keyword, .hljs-template-tag, .hljs-template-variable, .hljs-type, .hljs-variable.language_ { color: #ff7b72; }
+      .hljs-title, .hljs-title.class_, .hljs-title.class_.inherited__, .hljs-title.function_ { color: #d2a8ff; }
+      .hljs-attr, .hljs-attribute, .hljs-literal, .hljs-meta, .hljs-number, .hljs-operator, .hljs-variable, .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id { color: #79c0ff; }
+      .hljs-regexp, .hljs-string, .hljs-meta .hljs-string { color: #a5d6ff; }
+      .hljs-built_in, .hljs-symbol { color: #ffa657; }
+      .hljs-comment, .hljs-code, .hljs-formula { color: #8b949e; }
+      .hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo { color: #7ee787; }
+      .hljs-subst { color: #c9d1d9; }
+      .hljs-section { color: #1f6feb; font-weight: bold; }
+      .hljs-bullet { color: #79c0ff; }
+      .hljs-emphasis { font-style: italic; }
+      .hljs-strong { font-weight: bold; }
+      .hljs-addition { color: #aff5b4; background-color: #033a16; }
+      .hljs-deletion { color: #ffdcd7; background-color: #67060c; }
+
+      .markdown-alert {
+          padding: 0.5rem 1rem;
+          margin-bottom: 16px;
+          border-left: 0.25em solid;
+          border-radius: 0.375rem;
+      }
+      .markdown-alert > :last-child {
+          margin-bottom: 0;
+      }
+      .markdown-alert-title {
+          margin: 0 0 8px;
+          font-weight: 600;
+          line-height: 1.25;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+      }
+      .markdown-alert-icon {
+          display: inline-flex;
+          width: 16px;
+          height: 16px;
+      }
+      .markdown-alert-icon svg {
+          width: 16px;
+          height: 16px;
+          fill: currentColor;
+      }
+      .markdown-alert-note { color: #4493f8; border-left-color: #4493f8; background-color: rgba(31, 111, 235, 0.15); }
+      .markdown-alert-tip { color: #3fb950; border-left-color: #3fb950; background-color: rgba(35, 134, 54, 0.15); }
+      .markdown-alert-important { color: #ab7df8; border-left-color: #ab7df8; background-color: rgba(137, 87, 229, 0.15); }
+      .markdown-alert-warning { color: #d29922; border-left-color: #d29922; background-color: rgba(210, 153, 34, 0.18); }
+      .markdown-alert-caution { color: #f85149; border-left-color: #f85149; background-color: rgba(248, 81, 73, 0.18); }
+      .markdown-alert > *:not(.markdown-alert-title) { color: #c9d1d9; }
+
+      .frontmatter-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 24px;
+          font-size: 14px;
+      }
+      .frontmatter-table th,
+      .frontmatter-table td {
+          border: 1px solid #30363d;
+          padding: 8px 12px;
+          text-align: left;
+      }
+      .frontmatter-table th {
+          font-weight: 600;
+          background-color: #161b22;
+          width: 150px;
+      }
+
+      /* Footnote styles */
+      .footnotes {
+          margin-top: 1.5rem;
+          font-size: 0.9em;
+          border-top: 1px solid #30363d;
+          padding-top: 8px;
+      }
+      .footnotes ol {
+          padding-left: 1.5em;
+      }
+      .footnotes ol > li::marker {
+          content: "[" counter(list-item) "] ";
+          font-weight: 600;
+      }
+      .footnotes li > p {
+          margin: 0.2em 0;
+      }
+      .footnote-ref a,
+      .footnote-backref {
+          text-decoration: none;
+      }
+      .footnote-backref {
+          margin-left: 0.4em;
+      }
+      a.reference-link {
+          font-size: 0.75em;
+          letter-spacing: -0.02em;
+          line-height: 1;
+          vertical-align: super;
+          position: relative;
+          top: 0.08em;
+      }
+
+      /* Mermaid and Math styles */
+      .mermaid-container {
+          position: relative;
+          margin-bottom: 16px;
+      }
+      .math-block {
+          margin: 1em 0;
+          overflow-x: auto;
+          text-align: center;
+      }
+      .abc-container {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin: 1.5em 0;
+          padding: 1.25em;
+          background-color: #161b22;
+          border: 1px solid #30363d;
+          border-radius: 6px;
+          overflow-x: auto;
+      }
+      .abc-notation {
+          width: 100%;
+      }
+      .abc-notation svg {
+          background: transparent !important;
+          color: #c9d1d9 !important;
+          display: block;
+          margin: 0 auto;
+      }
+      .abc-notation svg path {
+          fill: currentColor;
+      }
+      .abc-notation svg text {
+          fill: currentColor !important;
+          stroke: none !important;
+      }
+      .abc-notation svg .abcjs-staff,
+      .abc-notation svg .abcjs-staff-extra,
+      .abc-notation svg .abcjs-bar,
+      .abc-notation svg .abcjs-ledger,
+      .abc-notation svg .abcjs-stem,
+      .abc-notation svg .abcjs-beam,
+      .abc-notation svg .abcjs-slur,
+      .abc-notation svg .abcjs-tie {
+          stroke: currentColor !important;
+      }
+      .abc-notation svg .abcjs-staff,
+      .abc-notation svg .abcjs-staff-extra,
+      .abc-notation svg .abcjs-ledger,
+      .abc-notation svg .abcjs-slur,
+      .abc-notation svg .abcjs-tie,
+      .abc-notation svg .abcjs-stem {
+          fill: none !important;
+      }
+      .abc-sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+      }
+
+      @media (max-width: 767px) {
+          .markdown-body {
+              padding: 15px;
+          }
+      }
+  </style>
+</head>
+<body>
+  <article class="markdown-body">
+      <h1 id="hng-dn-vn-p-n-c-s-3-chng-1-n-chng-4">HƯỚNG DẪN VẤN ĐÁP ĐỒ ÁN CƠ SỞ 3 - CHƯƠNG 1 ĐẾN CHƯƠNG 4</h1><p>Tài liệu này dùng để ôn vấn đáp cho đồ án <strong>Thiết bị hiển thị thời tiết sử dụng ESP32 và màn hình E-Ink</strong>. Nội dung chỉ tập trung vào <strong>Chương 1, Chương 2, Chương 3 và Chương 4</strong> của báo cáo, nhưng có bổ sung kiến thức nền, cơ chế hoạt động, câu hỏi thường gặp và cách trả lời theo hướng dễ hiểu.</p>
+<p>Mục tiêu của tài liệu này không phải để học thuộc từng câu, mà để bạn có thể <strong>hiểu vì sao mình chọn linh kiện, vì sao mạch hoạt động như vậy, vì sao kiểm thử ra kết quả như vậy, và khi bị hỏi xoáy vẫn trả lời được bằng lập luận kỹ thuật</strong>.</p>
+<hr>
+<h2 id="0-cch-dng-ti-liu-ny-khi-n-thi">0. Cách dùng tài liệu này khi ôn thi</h2><p>Nên đọc theo thứ tự sau:</p>
+<ol>
+<li>Đọc phần <strong>tóm tắt 30 giây</strong> để nắm câu chuyện chính của đồ án.</li>
+<li>Đọc từng chương theo cấu trúc: <strong>mục tiêu chương -&gt; kiến thức cần hiểu -&gt; câu hỏi vấn đáp</strong>.</li>
+<li>Với mỗi câu hỏi, tự trả lời trước, sau đó mới nhìn phần gợi ý.</li>
+<li>Trước ngày bảo vệ, đọc lại phần <strong>câu hỏi khó và cách xử lý</strong>.</li>
+</ol>
+<p>Khi trả lời vấn đáp, nên dùng cấu trúc:</p>
+<pre><code class="hljs text">Ý chính -&gt; lý do kỹ thuật -&gt; kết quả thực nghiệm -&gt; hạn chế/cải tiến nếu có.</code></pre><p>Ví dụ:</p>
+<pre><code class="hljs text">Em chọn E-Ink vì màn hình chỉ tiêu thụ điện khi làm mới nội dung.
+Với trạm thời tiết, dữ liệu chỉ cần cập nhật theo chu kỳ khoảng 15 phút, nên E-Ink phù hợp hơn LCD/OLED về tiết kiệm năng lượng.
+Khi ESP32 vào Deep Sleep, màn hình vẫn giữ nội dung mà không cần cấp năng lượng liên tục.
+Hạn chế là tốc độ làm mới chậm và chỉ hiển thị đơn sắc.</code></pre><hr>
+<h2 id="1-tm-tt-n-trong-30-giy">1. Tóm tắt đồ án trong 30 giây</h2><p>Đồ án xây dựng một thiết bị trạm thời tiết nhỏ dùng <strong>ESP32</strong> làm bộ xử lý trung tâm. Thiết bị đọc dữ liệu <strong>nhiệt độ, độ ẩm, áp suất trong nhà</strong> từ cảm biến <strong>BME280</strong>, đồng thời kết nối WiFi để lấy dữ liệu thời tiết ngoài trời từ <strong>Open-Meteo API</strong>. Các thông tin được hiển thị trên màn hình <strong>E-Ink 2.9 inch</strong>, giúp người dùng xem nhanh thời tiết mà không cần mở điện thoại hoặc máy tính.</p>
+<p>Hệ thống dùng pin sạc Li-Po, có mạch sạc TP4056, mạch nâng áp MT3608 và chế độ <strong>Deep Sleep</strong> của ESP32 để tiết kiệm năng lượng. Sau mỗi chu kỳ cập nhật, ESP32 ngủ và chỉ thức dậy theo thời gian định sẵn hoặc khi người dùng nhấn nút. Trong quá trình triển khai, phần nguồn được cải thiện từ hướng cấp 3.3V trực tiếp bằng LDO sang hướng nâng lên 5V rồi cấp vào chân VIN của ESP32 để ổn định hơn khi WiFi hoạt động.</p>
+<p>Một phiên bản mở rộng của đồ án còn gửi dữ liệu lên <strong>InfluxDB Cloud</strong> và dùng <strong>Grafana</strong> để tạo dashboard, giúp giám sát từ xa và thiết lập cảnh báo. Phần mở rộng này có thể trình bày như một hướng cải tiến sau khi phần thiết bị gốc đã hoạt động.</p>
+<hr>
+<h2 id="2-s-t-duy-tng-quan">2. Sơ đồ tư duy tổng quan</h2><div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20LR%0A%20%20%20%20A%5BPin%20Li-Po%5D%20--%3E%20B%5BTP4056%20s%E1%BA%A1c%20v%C3%A0%20b%E1%BA%A3o%20v%E1%BB%87%5D%0A%20%20%20%20B%20--%3E%20C%5BC%C3%B4ng%20t%E1%BA%AFc%20SW1%5D%0A%20%20%20%20C%20--%3E%20D%5BMT3608%20n%C3%A2ng%20%C3%A1p%20l%C3%AAn%205V%5D%0A%20%20%20%20D%20--%3E%20E%5BESP32%20DevKit%5D%0A%20%20%20%20E%20--%3E%20F%5BBME280%20qua%20I2C%5D%0A%20%20%20%20E%20--%3E%20G%5BE-Ink%20qua%20SPI%5D%0A%20%20%20%20E%20--%3E%20H%5BOpen-Meteo%20API%20qua%20WiFi%5D%0A%20%20%20%20E%20--%3E%20I%5BDeep%20Sleep%20ti%E1%BA%BFt%20ki%E1%BB%87m%20n%C4%83ng%20l%C6%B0%E1%BB%A3ng%5D%0A%20%20%20%20E%20--%3E%20J%5BADC%20%C4%91%E1%BB%8Dc%20m%E1%BB%A9c%20pin%5D%0A%20%20%20%20E%20-.%20c%E1%BA%A3i%20ti%E1%BA%BFn%20.-%3E%20K%5BInfluxDB%20Cloud%5D%0A%20%20%20%20K%20-.%20dashboard%20.-%3E%20L%5BGrafana%5D" id="mermaid-diagram-cv9i0tgn6" class="diagram-surface mermaid">flowchart LR
+    A[Pin Li-Po] --&gt; B[TP4056 sạc và bảo vệ]
+    B --&gt; C[Công tắc SW1]
+    C --&gt; D[MT3608 nâng áp lên 5V]
+    D --&gt; E[ESP32 DevKit]
+    E --&gt; F[BME280 qua I2C]
+    E --&gt; G[E-Ink qua SPI]
+    E --&gt; H[Open-Meteo API qua WiFi]
+    E --&gt; I[Deep Sleep tiết kiệm năng lượng]
+    E --&gt; J[ADC đọc mức pin]
+    E -. cải tiến .-&gt; K[InfluxDB Cloud]
+    K -. dashboard .-&gt; L[Grafana]</div></div><p>Nói ngắn gọn:</p>
+<ul>
+<li><strong>ESP32</strong> là bộ não.</li>
+<li><strong>BME280</strong> đo môi trường trong nhà.</li>
+<li><strong>Open-Meteo API</strong> cung cấp thời tiết ngoài trời.</li>
+<li><strong>E-Ink</strong> hiển thị thông tin tiết kiệm điện.</li>
+<li><strong>TP4056 + MT3608 + pin Li-Po</strong> tạo khối nguồn.</li>
+<li><strong>Deep Sleep</strong> giảm tiêu thụ năng lượng.</li>
+<li><strong>InfluxDB + Grafana</strong> là phần cải tiến để giám sát từ xa.</li>
+</ul>
+<hr>
+<h1 id="chng-1-tng-quan-ti">CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI</h1><h2 id="11-chng-1-mun-ni-iu-g">1.1. Chương 1 muốn nói điều gì?</h2><p>Chương 1 trả lời các câu hỏi nền tảng:</p>
+<ul>
+<li>Vì sao cần làm đề tài này?</li>
+<li>Người dùng là ai?</li>
+<li>Đề tài giải quyết vấn đề gì?</li>
+<li>Phương pháp thực hiện ra sao?</li>
+<li>Mục tiêu cụ thể của đồ án là gì?</li>
+</ul>
+<p>Khi vấn đáp chương 1, giám khảo thường chưa hỏi quá sâu vào mạch điện. Họ muốn biết bạn <strong>có hiểu bài toán mình đang làm không</strong>, hay chỉ ghép linh kiện theo hướng dẫn.</p>
+<h2 id="12-vn-thc-t-ca-ti">1.2. Vấn đề thực tế của đề tài</h2><p>Trong sinh hoạt hằng ngày, người dùng thường muốn biết nhanh các thông tin như:</p>
+<ul>
+<li>Nhiệt độ hiện tại.</li>
+<li>Độ ẩm trong phòng.</li>
+<li>Thời tiết ngoài trời.</li>
+<li>Có mưa hay không.</li>
+<li>Gió, mây, áp suất, thời điểm cập nhật.</li>
+</ul>
+<p>Nếu phải mở điện thoại hoặc máy tính, người dùng sẽ mất thêm thao tác. Trong một số trường hợp như bàn học, bàn làm việc, phòng ngủ hoặc văn phòng nhỏ, một thiết bị hiển thị cố định sẽ tiện hơn.</p>
+<p>Vì vậy, đề tài hướng đến một thiết bị:</p>
+<ul>
+<li>Đặt cố định tại một vị trí.</li>
+<li>Tự động cập nhật dữ liệu.</li>
+<li>Hiển thị dễ nhìn.</li>
+<li>Tiêu thụ điện thấp.</li>
+<li>Có thể dùng pin.</li>
+<li>Chi phí hợp lý.</li>
+</ul>
+<h2 id="13-v-sao-dng-mn-hnh-e-ink">1.3. Vì sao dùng màn hình E-Ink?</h2><p>E-Ink phù hợp với đồ án vì dữ liệu thời tiết <strong>không cần cập nhật liên tục từng giây</strong>. Nếu chỉ cập nhật mỗi 15 phút, điểm mạnh của E-Ink được phát huy:</p>
+<ul>
+<li>Không cần cấp điện liên tục để giữ hình.</li>
+<li>Dễ đọc dưới ánh sáng môi trường.</li>
+<li>Góc nhìn tốt.</li>
+<li>Tạo cảm giác giống giấy, phù hợp thiết bị thông tin tĩnh.</li>
+</ul>
+<p>Nhược điểm:</p>
+<ul>
+<li>Làm mới chậm hơn OLED/LCD.</li>
+<li>Thường chỉ hiển thị đơn sắc hoặc ít màu.</li>
+<li>Không phù hợp cho giao diện động, animation hoặc biểu đồ thời gian thực.</li>
+</ul>
+<p>Câu trả lời mẫu:</p>
+<pre><code class="hljs text">Em chọn E-Ink vì thiết bị chỉ cần hiển thị thông tin thời tiết theo chu kỳ, không cần làm mới liên tục.
+E-Ink giữ hình mà gần như không tiêu thụ điện, nên rất phù hợp với hệ thống dùng pin và Deep Sleep.
+Nhược điểm là tốc độ cập nhật chậm, nhưng với trạm thời tiết chu kỳ 15 phút thì nhược điểm này chấp nhận được.</code></pre><h2 id="14-i-tng-ngi-dng">1.4. Đối tượng người dùng</h2><p>Đối tượng chính:</p>
+<ul>
+<li>Người dùng cá nhân tại nhà.</li>
+<li>Người làm việc tại bàn học/bàn làm việc.</li>
+<li>Văn phòng nhỏ.</li>
+<li>Người muốn xem nhanh thời tiết trong và ngoài phòng.</li>
+</ul>
+<p>Điểm cần nhớ khi bị hỏi:</p>
+<pre><code class="hljs text">Thiết bị không cạnh tranh trực tiếp với smartphone, mà đóng vai trò như một màn hình thông tin thụ động.
+Người dùng chỉ cần liếc nhìn là biết tình trạng thời tiết, không cần thao tác mở ứng dụng.</code></pre><h2 id="15-phng-php-thc-hin">1.5. Phương pháp thực hiện</h2><p>Quá trình thực hiện đề tài có thể chia thành 7 bước:</p>
+<ol>
+<li>Nghiên cứu bài toán và các thiết bị tương tự.</li>
+<li>Chọn kiến trúc hệ thống.</li>
+<li>Chọn linh kiện.</li>
+<li>Thiết kế nguyên lý và bố trí mạch.</li>
+<li>Lập trình firmware cho ESP32.</li>
+<li>Lắp ráp, kiểm thử thực tế.</li>
+<li>Đánh giá hạn chế và đề xuất cải tiến.</li>
+</ol>
+<p>Sơ đồ phương pháp:</p>
+<div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20TD%0A%20%20%20%20A%5B%C4%90%E1%BA%B7t%20v%E1%BA%A5n%20%C4%91%E1%BB%81%5D%20--%3E%20B%5BNghi%C3%AAn%20c%E1%BB%A9u%20linh%20ki%E1%BB%87n%20v%C3%A0%20c%C3%B4ng%20ngh%E1%BB%87%5D%0A%20%20%20%20B%20--%3E%20C%5BThi%E1%BA%BFt%20k%E1%BA%BF%20h%E1%BB%87%20th%E1%BB%91ng%5D%0A%20%20%20%20C%20--%3E%20D%5BThi%E1%BA%BFt%20k%E1%BA%BF%20ph%E1%BA%A7n%20c%E1%BB%A9ng%5D%0A%20%20%20%20C%20--%3E%20E%5BThi%E1%BA%BFt%20k%E1%BA%BF%20firmware%5D%0A%20%20%20%20D%20--%3E%20F%5BL%E1%BA%AFp%20r%C3%A1p%20nguy%C3%AAn%20m%E1%BA%ABu%5D%0A%20%20%20%20E%20--%3E%20F%0A%20%20%20%20F%20--%3E%20G%5BKi%E1%BB%83m%20th%E1%BB%AD%5D%0A%20%20%20%20G%20--%3E%20H%5B%C4%90%C3%A1nh%20gi%C3%A1%20v%C3%A0%20c%E1%BA%A3i%20ti%E1%BA%BFn%5D" id="mermaid-diagram-c4am2mmp8" class="diagram-surface mermaid">flowchart TD
+    A[Đặt vấn đề] --&gt; B[Nghiên cứu linh kiện và công nghệ]
+    B --&gt; C[Thiết kế hệ thống]
+    C --&gt; D[Thiết kế phần cứng]
+    C --&gt; E[Thiết kế firmware]
+    D --&gt; F[Lắp ráp nguyên mẫu]
+    E --&gt; F
+    F --&gt; G[Kiểm thử]
+    G --&gt; H[Đánh giá và cải tiến]</div></div><h2 id="16-mc-tiu-ti">1.6. Mục tiêu đề tài</h2><p>Các mục tiêu chính có thể diễn giải như sau:</p>
+<table>
+<thead>
+<tr>
+<th>Mục tiêu</th>
+<th>Ý nghĩa khi trình bày</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Xây dựng nguyên mẫu thiết bị thời tiết</td>
+<td>Có sản phẩm chạy được, không chỉ mô phỏng</td>
+</tr>
+<tr>
+<td>Đo dữ liệu trong nhà</td>
+<td>Dùng BME280 để đo nhiệt độ, độ ẩm, áp suất</td>
+</tr>
+<tr>
+<td>Lấy dữ liệu ngoài trời</td>
+<td>Dùng WiFi và Open-Meteo API</td>
+</tr>
+<tr>
+<td>Hiển thị trên E-Ink</td>
+<td>Tối ưu cho thiết bị ít cập nhật, tiết kiệm điện</td>
+</tr>
+<tr>
+<td>Tiết kiệm năng lượng</td>
+<td>Dùng Deep Sleep và chu kỳ cập nhật</td>
+</tr>
+<tr>
+<td>Chi phí hợp lý</td>
+<td>Phù hợp đồ án sinh viên, linh kiện dễ mua</td>
+</tr>
+</tbody></table>
+<h2 id="17-cu-hi-vn-p-chng-1">1.7. Câu hỏi vấn đáp chương 1</h2><h3 id="cu-1-v-sao-em-chn-ti-ny">Câu 1: Vì sao em chọn đề tài này?</h3><p>Trả lời gợi ý:</p>
+<pre><code class="hljs text">Em chọn đề tài vì nó kết hợp được nhiều mảng của hệ thống nhúng: cảm biến, vi điều khiển, WiFi, API, hiển thị và quản lý năng lượng.
+Ngoài ra, thiết bị cũng có tính ứng dụng thực tế vì người dùng có thể xem nhanh thông tin thời tiết tại bàn làm việc hoặc trong phòng.</code></pre><h3 id="cu-2-im-mi-hoc-im-ng-ch-ca-ti-l-g">Câu 2: Điểm mới hoặc điểm đáng chú ý của đề tài là gì?</h3><pre><code class="hljs text">Điểm đáng chú ý là thiết bị không chỉ đo dữ liệu trong nhà mà còn lấy dữ liệu ngoài trời từ API, sau đó hiển thị đồng thời trên màn hình E-Ink.
+Ngoài ra, hệ thống có sử dụng Deep Sleep để tiết kiệm pin và có hướng mở rộng lên dashboard web qua InfluxDB và Grafana.</code></pre><h3 id="cu-3-ti-sao-khng-ch-dng-in-thoi-xem-thi-tit">Câu 3: Tại sao không chỉ dùng điện thoại để xem thời tiết?</h3><pre><code class="hljs text">Điện thoại vẫn xem được thời tiết, nhưng người dùng phải mở máy và mở ứng dụng.
+Thiết bị của em đóng vai trò màn hình thông tin cố định, chỉ cần nhìn qua là biết tình trạng thời tiết.
+Nó phù hợp với bàn học, bàn làm việc hoặc văn phòng nhỏ.</code></pre><h3 id="cu-4-phm-vi-ti-c-qu-rng-khng">Câu 4: Phạm vi đề tài có quá rộng không?</h3><pre><code class="hljs text">Phạm vi chính của đề tài là xây dựng một nguyên mẫu trạm thời tiết cá nhân.
+Em tập trung vào các chức năng cốt lõi: đo trong nhà, lấy dữ liệu ngoài trời, hiển thị, quản lý nguồn và kiểm thử.
+Các chức năng như vỏ hộp hoàn chỉnh, OTA, cảm biến mưa thật hoặc thương mại hóa được xem là hướng phát triển.</code></pre><h3 id="cu-5-nu-mt-internet-th-thit-b-cn-dng-c-khng">Câu 5: Nếu mất Internet thì thiết bị còn dùng được không?</h3><pre><code class="hljs text">Nếu mất Internet, thiết bị không lấy được dữ liệu ngoài trời mới từ API.
+Tuy nhiên phần cảm biến trong nhà vẫn có thể hoạt động.
+Firmware cũng có thể lưu dữ liệu API gần nhất trong bộ nhớ RTC để hiển thị tạm thời khi kết nối lỗi.</code></pre><hr>
+<h1 id="chng-2-tng-quan-h-thng-v-thit-b">CHƯƠNG 2. TỔNG QUAN HỆ THỐNG VÀ THIẾT BỊ</h1><h2 id="21-chng-2-mun-ni-iu-g">2.1. Chương 2 muốn nói điều gì?</h2><p>Chương 2 là nền tảng kỹ thuật của đồ án. Nó giải thích:</p>
+<ul>
+<li>Hệ thống gồm những khối nào.</li>
+<li>Mỗi khối có nhiệm vụ gì.</li>
+<li>Vì sao chọn ESP32, BME280, E-Ink, TP4056, MT3608.</li>
+<li>Các giao tiếp I2C, SPI, HTTP, REST API, JSON hoạt động thế nào.</li>
+<li>Deep Sleep giúp tiết kiệm điện ra sao.</li>
+</ul>
+<p>Nếu chương 1 là “vì sao làm”, thì chương 2 là “dựa trên công nghệ nào để làm”.</p>
+<h2 id="22-kin-trc-h-thng">2.2. Kiến trúc hệ thống</h2><div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20TB%0A%20%20%20%20subgraph%20Nguon%5BKh%E1%BB%91i%20ngu%E1%BB%93n%5D%0A%20%20%20%20%20%20%20%20A%5BPin%20Li-Po%5D%20--%3E%20B%5BTP4056%5D%0A%20%20%20%20%20%20%20%20B%20--%3E%20C%5BSW1%5D%0A%20%20%20%20%20%20%20%20C%20--%3E%20D%5BMT3608%205V%5D%0A%20%20%20%20end%0A%0A%20%20%20%20D%20--%3E%20E%5BESP32%5D%0A%0A%20%20%20%20subgraph%20CamBien%5BC%E1%BA%A3m%20bi%E1%BA%BFn%5D%0A%20%20%20%20%20%20%20%20F%5BBME280%5D%0A%20%20%20%20end%0A%0A%20%20%20%20subgraph%20HienThi%5BHi%E1%BB%83n%20th%E1%BB%8B%5D%0A%20%20%20%20%20%20%20%20G%5BE-Ink%202.9%20inch%5D%0A%20%20%20%20end%0A%0A%20%20%20%20subgraph%20Mang%5BM%E1%BA%A1ng%5D%0A%20%20%20%20%20%20%20%20H%5BWiFi%5D%0A%20%20%20%20%20%20%20%20I%5BOpen-Meteo%20API%5D%0A%20%20%20%20end%0A%0A%20%20%20%20E%20%3C--%3E%20F%0A%20%20%20%20E%20--%3E%20G%0A%20%20%20%20E%20--%3E%20H%0A%20%20%20%20H%20--%3E%20I" id="mermaid-diagram-pk8v10y73" class="diagram-surface mermaid">flowchart TB
+    subgraph Nguon[Khối nguồn]
+        A[Pin Li-Po] --&gt; B[TP4056]
+        B --&gt; C[SW1]
+        C --&gt; D[MT3608 5V]
+    end
+
+    D --&gt; E[ESP32]
+
+    subgraph CamBien[Cảm biến]
+        F[BME280]
+    end
+
+    subgraph HienThi[Hiển thị]
+        G[E-Ink 2.9 inch]
+    end
+
+    subgraph Mang[Mạng]
+        H[WiFi]
+        I[Open-Meteo API]
+    end
+
+    E &lt;--&gt; F
+    E --&gt; G
+    E --&gt; H
+    H --&gt; I</div></div><p>Luồng hoạt động:</p>
+<ol>
+<li>ESP32 thức dậy.</li>
+<li>Kết nối WiFi.</li>
+<li>Đồng bộ thời gian NTP.</li>
+<li>Đọc BME280.</li>
+<li>Gọi Open-Meteo API.</li>
+<li>Phân tích JSON.</li>
+<li>Vẽ dữ liệu lên E-Ink.</li>
+<li>Gửi dữ liệu lên cloud nếu dùng bản cải tiến.</li>
+<li>Vào Deep Sleep.</li>
+</ol>
+<h2 id="23-yu-cu-chc-nng-v-phi-chc-nng">2.3. Yêu cầu chức năng và phi chức năng</h2><h3 id="yu-cu-chc-nng">Yêu cầu chức năng</h3><p>Yêu cầu chức năng là những việc hệ thống <strong>phải làm được</strong>:</p>
+<ul>
+<li>Đo dữ liệu trong nhà.</li>
+<li>Lấy dữ liệu ngoài trời.</li>
+<li>Hiển thị dữ liệu.</li>
+<li>Kết nối WiFi.</li>
+<li>Cập nhật theo chu kỳ.</li>
+<li>Ngủ tiết kiệm điện.</li>
+<li>Báo trạng thái.</li>
+<li>Cho phép nạp firmware qua USB.</li>
+</ul>
+<h3 id="yu-cu-phi-chc-nng">Yêu cầu phi chức năng</h3><p>Yêu cầu phi chức năng là những tiêu chí về <strong>chất lượng hoạt động</strong>:</p>
+<ul>
+<li>Pin dùng được đủ lâu.</li>
+<li>Cập nhật không quá chậm.</li>
+<li>Độ chính xác chấp nhận được.</li>
+<li>Hiển thị dễ đọc.</li>
+<li>Hệ thống ổn định.</li>
+<li>Chi phí không quá cao.</li>
+<li>Dễ bảo trì, dễ mở rộng.</li>
+</ul>
+<p>Nói gọn khi bị hỏi:</p>
+<pre><code class="hljs text">Yêu cầu chức năng trả lời câu hỏi hệ thống làm gì.
+Yêu cầu phi chức năng trả lời câu hỏi hệ thống làm tốt đến mức nào.</code></pre><h2 id="24-esp32-l-g-v-v-sao-ph-hp">2.4. ESP32 là gì và vì sao phù hợp?</h2><p>ESP32 là vi điều khiển tích hợp WiFi và Bluetooth, phù hợp cho các ứng dụng IoT.</p>
+<p>Điểm phù hợp với đề tài:</p>
+<ul>
+<li>Có WiFi để gọi API.</li>
+<li>Có đủ GPIO cho cảm biến, E-Ink, LED, nút nhấn, buzzer.</li>
+<li>Có ADC để đọc mức pin.</li>
+<li>Có chế độ Deep Sleep.</li>
+<li>Giá rẻ, cộng đồng lớn, dễ lập trình bằng Arduino IDE.</li>
+</ul>
+<p>Một số điểm cần cẩn thận:</p>
+<ul>
+<li>ESP32 tiêu thụ dòng khá cao khi WiFi hoạt động.</li>
+<li>ADC của ESP32 không thật sự tuyến tính tuyệt đối.</li>
+<li>Một số chân GPIO có chức năng đặc biệt khi boot, cần chọn chân cẩn thận.</li>
+</ul>
+<h3 id="cu-hi-d-gp-esp32-khc-arduino-uno-im-no">Câu hỏi dễ gặp: ESP32 khác Arduino Uno ở điểm nào?</h3><pre><code class="hljs text">Arduino Uno dễ học nhưng không có WiFi tích hợp, tốc độ thấp hơn và RAM/Flash ít hơn.
+ESP32 phù hợp hơn cho IoT vì có WiFi, nhiều bộ nhớ hơn, nhiều ngoại vi hơn và có Deep Sleep.</code></pre><h2 id="25-bme280-hot-ng-nh-th-no">2.5. BME280 hoạt động như thế nào?</h2><p>BME280 là cảm biến môi trường đo:</p>
+<ul>
+<li>Nhiệt độ.</li>
+<li>Độ ẩm.</li>
+<li>Áp suất khí quyển.</li>
+</ul>
+<p>BME280 giao tiếp với ESP32 qua I2C. ESP32 đóng vai trò master, BME280 là slave. ESP32 gửi địa chỉ và lệnh đọc, cảm biến trả về dữ liệu số. Thư viện sẽ xử lý hệ số hiệu chuẩn bên trong cảm biến để chuyển dữ liệu thô thành giá trị nhiệt độ, độ ẩm, áp suất.</p>
+<h3 id="v-sao-dng-bme280-thay-v-dht11dht22">Vì sao dùng BME280 thay vì DHT11/DHT22?</h3><table>
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th>BME280</th>
+<th>DHT11/DHT22</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Giao tiếp</td>
+<td>I2C/SPI, chuyên nghiệp hơn</td>
+<td>1-wire riêng</td>
+</tr>
+<tr>
+<td>Độ ổn định</td>
+<td>Tốt</td>
+<td>Thường chậm hơn</td>
+</tr>
+<tr>
+<td>Đại lượng đo</td>
+<td>Nhiệt độ, độ ẩm, áp suất</td>
+<td>Nhiệt độ, độ ẩm</td>
+</tr>
+<tr>
+<td>Kích thước</td>
+<td>Nhỏ</td>
+<td>Thường module lớn hơn</td>
+</tr>
+<tr>
+<td>Phù hợp IoT</td>
+<td>Cao</td>
+<td>Trung bình</td>
+</tr>
+</tbody></table>
+<p>Câu trả lời mẫu:</p>
+<pre><code class="hljs text">Em chọn BME280 vì cảm biến này đo được cả nhiệt độ, độ ẩm và áp suất, giao tiếp I2C dễ ghép với ESP32.
+So với DHT11 hoặc DHT22, BME280 ổn định hơn và phù hợp hơn cho một trạm thời tiết nhỏ.</code></pre><h2 id="26-e-ink-hot-ng-nh-th-no">2.6. E-Ink hoạt động như thế nào?</h2><p>Màn hình E-Ink dùng các hạt mang điện màu đen và trắng nằm trong các vi nang. Khi đặt điện trường, các hạt đen hoặc trắng di chuyển lên phía trên, tạo thành điểm ảnh.</p>
+<p>Điểm đặc biệt:</p>
+<ul>
+<li>Sau khi điểm ảnh đã đổi trạng thái, màn hình vẫn giữ hình.</li>
+<li>Không cần quét liên tục như LCD/OLED.</li>
+<li>Chỉ tiêu thụ đáng kể khi refresh.</li>
+</ul>
+<h3 id="v-sao-e-ink-tit-kim-in">Vì sao E-Ink tiết kiệm điện?</h3><p>LCD/OLED cần điện để duy trì hoặc phát sáng hình ảnh. E-Ink thì sau khi cập nhật xong, hình ảnh vẫn tồn tại mà gần như không cần điện. Vì vậy E-Ink phù hợp với thông tin tĩnh hoặc bán tĩnh như:</p>
+<ul>
+<li>Thời tiết.</li>
+<li>Lịch.</li>
+<li>Nhãn điện tử.</li>
+<li>Đồng hồ cập nhật chậm.</li>
+<li>Bảng thông báo.</li>
+</ul>
+<h3 id="nhc-im-ca-e-ink">Nhược điểm của E-Ink</h3><ul>
+<li>Refresh chậm.</li>
+<li>Có thể bị bóng mờ nếu refresh không đúng.</li>
+<li>Không phù hợp cho animation.</li>
+<li>Một số loại cần điện áp điều khiển đặc biệt, nên phải dùng module có mạch driver.</li>
+</ul>
+<h2 id="27-khi-ngun-tp4056-mt3608-v-ams1117">2.7. Khối nguồn: TP4056, MT3608 và AMS1117</h2><h3 id="lung-ngun-ca-thit-b">Luồng nguồn của thiết bị</h3><div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20LR%0A%20%20%20%20A%5BPin%20Li-Po%203.7V%20danh%20%C4%91%E1%BB%8Bnh%5D%20--%3E%20B%5BTP4056%20s%E1%BA%A1c%2Fb%E1%BA%A3o%20v%E1%BB%87%5D%0A%20%20%20%20B%20--%3E%20C%5BSW1%20b%E1%BA%ADt%2Ft%E1%BA%AFt%5D%0A%20%20%20%20C%20--%3E%20D%5BMT3608%20n%C3%A2ng%20%C3%A1p%205V%5D%0A%20%20%20%20D%20--%3E%20E%5BCh%C3%A2n%20VIN%20ESP32%5D%0A%20%20%20%20E%20--%3E%20F%5BAMS1117%20tr%C3%AAn%20board%20ESP32%5D%0A%20%20%20%20F%20--%3E%20G%5B3.3V%20c%E1%BA%A5p%20ESP32%20v%C3%A0%20linh%20ki%E1%BB%87n%5D" id="mermaid-diagram-pw34tgfbu" class="diagram-surface mermaid">flowchart LR
+    A[Pin Li-Po 3.7V danh định] --&gt; B[TP4056 sạc/bảo vệ]
+    B --&gt; C[SW1 bật/tắt]
+    C --&gt; D[MT3608 nâng áp 5V]
+    D --&gt; E[Chân VIN ESP32]
+    E --&gt; F[AMS1117 trên board ESP32]
+    F --&gt; G[3.3V cấp ESP32 và linh kiện]</div></div><h3 id="pin-li-po">Pin Li-Po</h3><p>Pin Li-Po 1 cell thường có:</p>
+<ul>
+<li>Điện áp danh định khoảng 3.7V.</li>
+<li>Khi đầy khoảng 4.2V.</li>
+<li>Khi gần cạn khoảng 3.0V đến 3.3V tùy mạch bảo vệ.</li>
+</ul>
+<h3 id="tp4056">TP4056</h3><p>TP4056 là module sạc pin Li-ion/Li-Po 1 cell. Module thường có:</p>
+<ul>
+<li>Cổng vào 5V.</li>
+<li>Chân B+ và B- nối pin.</li>
+<li>Chân OUT+ và OUT- cấp tải.</li>
+<li>Một số module có mạch bảo vệ quá sạc, quá xả, quá dòng.</li>
+</ul>
+<h3 id="mt3608">MT3608</h3><p>MT3608 là mạch boost converter, dùng để nâng điện áp pin lên 5V.</p>
+<p>Vì sao cần nâng lên 5V?</p>
+<pre><code class="hljs text">ESP32 DevKit thường có chân VIN hoặc 5V đi qua bộ ổn áp trên board để tạo 3.3V.
+Khi WiFi hoạt động, ESP32 cần dòng đỉnh khá lớn.
+Việc cấp nguồn qua đường 5V/VIN giúp board ESP32 có biên áp tốt hơn so với cấp trực tiếp 3.3V bằng một LDO nhỏ không đủ dòng.</code></pre><h3 id="ams1117">AMS1117</h3><p>AMS1117 là IC ổn áp tuyến tính thường có sẵn trên board ESP32 DevKit. Nó chuyển 5V từ VIN xuống 3.3V cho ESP32.</p>
+<p>Nhược điểm:</p>
+<ul>
+<li>Hiệu suất không cao vì phần điện áp dư bị tiêu tán thành nhiệt.</li>
+<li>Dòng tĩnh cao hơn các LDO tiết kiệm năng lượng.</li>
+</ul>
+<p>Tuy nhiên với đồ án nguyên mẫu, dùng AMS1117 trên board ESP32 giúp mạch dễ triển khai và ổn định hơn.</p>
+<h2 id="28-st-p-v-dropout-khc-nhau-th-no">2.8. Sụt áp và dropout khác nhau thế nào?</h2><p>Đây là câu dễ bị hỏi vì trong đồ án từng gặp lỗi cấp nguồn.</p>
+<h3 id="st-p">Sụt áp</h3><p>Sụt áp là hiện tượng điện áp tại tải giảm xuống khi tải tiêu thụ dòng lớn hoặc đường nguồn có điện trở/tổn hao.</p>
+<p>Ví dụ:</p>
+<pre><code class="hljs text">Khi ESP32 bật WiFi, dòng tăng đột ngột.
+Nếu nguồn yếu, dây mỏng, module không đủ dòng hoặc tụ lọc không đủ, điện áp 3.3V có thể tụt xuống thấp.
+ESP32 có thể reset hoặc cảm biến/màn hình hoạt động lỗi.</code></pre><h3 id="dropout">Dropout</h3><p>Dropout là điện áp chênh tối thiểu mà một IC ổn áp tuyến tính cần giữa đầu vào và đầu ra để còn giữ được điện áp ổn định.</p>
+<p>Ví dụ:</p>
+<pre><code class="hljs text">Nếu một LDO 3.3V cần đầu vào tối thiểu khoảng 3.5V hoặc 3.6V, nhưng pin Li-Po sau khi xả chỉ còn 3.4V,
+LDO không thể giữ đầu ra đúng 3.3V nữa. Trường hợp đó gọi là rơi vào vùng dropout.</code></pre><p>So sánh ngắn:</p>
+<table>
+<thead>
+<tr>
+<th>Khái niệm</th>
+<th>Bản chất</th>
+<th>Ví dụ trong đồ án</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sụt áp</td>
+<td>Điện áp giảm do tải/dòng/đường nguồn</td>
+<td>WiFi làm dòng tăng khiến nguồn 3.3V tụt</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td>LDO không đủ chênh áp đầu vào - đầu ra để ổn áp</td>
+<td>Pin 3.5V không đủ cho LDO tạo 3.3V ổn định</td>
+</tr>
+</tbody></table>
+<p>Câu trả lời mẫu:</p>
+<pre><code class="hljs text">Sụt áp là hiện tượng điện áp bị kéo xuống khi tải tiêu thụ dòng lớn hoặc nguồn không đủ khỏe.
+Dropout là trạng thái riêng của IC ổn áp tuyến tính khi điện áp đầu vào không cao hơn đầu ra đủ mức cần thiết.
+Trong đồ án, khi ESP32 bật WiFi, dòng đỉnh lớn làm nguồn 3.3V không ổn định; vì vậy em chuyển sang nâng pin lên 5V bằng MT3608 rồi cấp vào VIN để board ESP32 tự ổn áp xuống 3.3V.</code></pre><h2 id="29-i2c-v-spi-khc-nhau-th-no">2.9. I2C và SPI khác nhau thế nào?</h2><h3 id="i2c">I2C</h3><p>I2C dùng 2 dây chính:</p>
+<ul>
+<li>SDA: dữ liệu.</li>
+<li>SCL: xung clock.</li>
+</ul>
+<p>Nhiều thiết bị có thể dùng chung hai dây, phân biệt bằng địa chỉ.</p>
+<p>Trong đồ án:</p>
+<ul>
+<li>BME280 dùng I2C.</li>
+<li>SDA nối GPIO21.</li>
+<li>SCL nối GPIO22.</li>
+</ul>
+<p>Ưu điểm:</p>
+<ul>
+<li>Ít dây.</li>
+<li>Dễ nối nhiều cảm biến.</li>
+</ul>
+<p>Nhược điểm:</p>
+<ul>
+<li>Tốc độ thấp hơn SPI.</li>
+<li>Cần điện trở kéo lên.</li>
+<li>Dễ bị ảnh hưởng nếu dây quá dài.</li>
+</ul>
+<h3 id="spi">SPI</h3><p>SPI thường dùng:</p>
+<ul>
+<li>MOSI: master gửi dữ liệu.</li>
+<li>MISO: slave gửi dữ liệu về.</li>
+<li>SCLK: clock.</li>
+<li>CS: chọn thiết bị.</li>
+</ul>
+<p>Trong đồ án, E-Ink dùng SPI vì cần truyền nhiều dữ liệu hình ảnh hơn cảm biến.</p>
+<p>Ưu điểm:</p>
+<ul>
+<li>Tốc độ cao.</li>
+<li>Phù hợp màn hình, thẻ nhớ, thiết bị cần truyền nhiều dữ liệu.</li>
+</ul>
+<p>Nhược điểm:</p>
+<ul>
+<li>Tốn nhiều dây hơn I2C.</li>
+<li>Mỗi thiết bị thường cần một chân CS riêng.</li>
+</ul>
+<h3 id="cu-tr-li-mu">Câu trả lời mẫu</h3><pre><code class="hljs text">I2C phù hợp cho cảm biến vì chỉ cần hai dây và dữ liệu ít.
+SPI phù hợp cho màn hình E-Ink vì cần truyền dữ liệu hình ảnh nhiều hơn, tốc độ cao hơn.
+Vì vậy trong đồ án em dùng I2C cho BME280 và SPI cho màn hình E-Ink.</code></pre><h2 id="210-http-rest-api-v-json-trong-n">2.10. HTTP, REST API và JSON trong đồ án</h2><p>ESP32 lấy dữ liệu ngoài trời bằng cách gửi HTTP request đến Open-Meteo API.</p>
+<p>Khái niệm đơn giản:</p>
+<ul>
+<li><strong>HTTP</strong>: giao thức web để gửi/nhận dữ liệu.</li>
+<li><strong>REST API</strong>: cách tổ chức API theo tài nguyên và URL.</li>
+<li><strong>JSON</strong>: định dạng dữ liệu dạng key-value, dễ đọc và dễ phân tích.</li>
+</ul>
+<p>Ví dụ dữ liệu JSON:</p>
+<pre><code class="hljs json"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">"current"</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">"temperature_2m"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">30.0</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"relative_humidity_2m"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">82</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">"rain"</span><span class="hljs-punctuation">:</span> <span class="hljs-number">0.5</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre><p>ESP32 nhận JSON, dùng thư viện ArduinoJson để lấy từng trường cần thiết, sau đó hiển thị lên E-Ink.</p>
+<h2 id="211-ntp-l-g-v-v-sao-cn">2.11. NTP là gì và vì sao cần?</h2><p>NTP là Network Time Protocol, dùng để đồng bộ thời gian qua Internet.</p>
+<p>Trong đồ án, NTP giúp:</p>
+<ul>
+<li>Hiển thị thời gian cập nhật.</li>
+<li>Tính chu kỳ dữ liệu chính xác hơn.</li>
+<li>Gắn timestamp khi gửi dữ liệu lên InfluxDB ở bản mở rộng.</li>
+</ul>
+<p>Nếu không có NTP, ESP32 vẫn chạy được, nhưng thời gian hiển thị có thể sai sau khi mất nguồn hoặc reset.</p>
+<h2 id="212-deep-sleep-l-g">2.12. Deep Sleep là gì?</h2><p>Deep Sleep là chế độ ngủ sâu của ESP32. Khi ngủ:</p>
+<ul>
+<li>CPU chính dừng.</li>
+<li>WiFi tắt.</li>
+<li>Phần lớn ngoại vi tắt.</li>
+<li>Chỉ còn một số phần RTC hoạt động.</li>
+<li>ESP32 có thể thức dậy bằng timer hoặc chân GPIO hỗ trợ wake-up.</li>
+</ul>
+<p>Trong đồ án:</p>
+<ul>
+<li>ESP32 thức dậy theo chu kỳ khoảng 15 phút.</li>
+<li>ESP32 cũng có thể thức dậy khi nhấn nút.</li>
+<li>Sau khi cập nhật màn hình, ESP32 ngủ để tiết kiệm pin.</li>
+</ul>
+<p>Sơ đồ chu kỳ:</p>
+<div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="stateDiagram-v2%0A%20%20%20%20%5B*%5D%20--%3E%20WakeUp%0A%20%20%20%20WakeUp%20--%3E%20ConnectWiFi%0A%20%20%20%20ConnectWiFi%20--%3E%20SyncTime%0A%20%20%20%20SyncTime%20--%3E%20ReadSensor%0A%20%20%20%20ReadSensor%20--%3E%20FetchWeather%0A%20%20%20%20FetchWeather%20--%3E%20DrawDisplay%0A%20%20%20%20DrawDisplay%20--%3E%20OptionalCloudUpload%0A%20%20%20%20OptionalCloudUpload%20--%3E%20DeepSleep%0A%20%20%20%20DeepSleep%20--%3E%20WakeUp%3A%20Timer%20ho%E1%BA%B7c%20n%C3%BAt%20nh%E1%BA%A5n" id="mermaid-diagram-6h48gxuni" class="diagram-surface mermaid">stateDiagram-v2
+    [*] --&gt; WakeUp
+    WakeUp --&gt; ConnectWiFi
+    ConnectWiFi --&gt; SyncTime
+    SyncTime --&gt; ReadSensor
+    ReadSensor --&gt; FetchWeather
+    FetchWeather --&gt; DrawDisplay
+    DrawDisplay --&gt; OptionalCloudUpload
+    OptionalCloudUpload --&gt; DeepSleep
+    DeepSleep --&gt; WakeUp: Timer hoặc nút nhấn</div></div><h2 id="213-rtc-memory-l-g">2.13. RTC Memory là gì?</h2><p>RTC Memory là vùng nhớ nhỏ vẫn có thể giữ dữ liệu trong khi ESP32 Deep Sleep. Nó không giữ dữ liệu khi mất nguồn hoàn toàn.</p>
+<p>Trong đồ án, RTC Memory có thể dùng để:</p>
+<ul>
+<li>Lưu dữ liệu thời tiết gần nhất.</li>
+<li>Lưu boot count.</li>
+<li>Lưu trạng thái để hiển thị khi API lỗi.</li>
+</ul>
+<h2 id="214-cu-hi-vn-p-chng-2">2.14. Câu hỏi vấn đáp chương 2</h2><h3 id="cu-1-ti-sao-chn-esp32">Câu 1: Tại sao chọn ESP32?</h3><pre><code class="hljs text">ESP32 tích hợp WiFi, có đủ GPIO, có ADC đọc pin và hỗ trợ Deep Sleep.
+Nó phù hợp với thiết bị IoT dùng pin và cần kết nối Internet như trạm thời tiết của em.</code></pre><h3 id="cu-2-v-sao-khng-dng-oled">Câu 2: Vì sao không dùng OLED?</h3><pre><code class="hljs text">OLED đẹp và cập nhật nhanh, nhưng phải tiêu thụ điện liên tục để hiển thị.
+Đồ án của em chỉ cần cập nhật thời tiết theo chu kỳ, nên E-Ink phù hợp hơn vì giữ hình không cần điện liên tục.</code></pre><h3 id="cu-3-v-sao-dng-api-thay-v-cm-bin-ngoi-tri-tht">Câu 3: Vì sao dùng API thay vì cảm biến ngoài trời thật?</h3><pre><code class="hljs text">Dùng API giúp nguyên mẫu nhỏ gọn hơn, không cần đặt cảm biến ngoài trời, không cần chống nước và truyền dữ liệu từ ngoài vào trong.
+Nhược điểm là phụ thuộc Internet và độ chính xác phụ thuộc nguồn dữ liệu API.
+Nếu phát triển tiếp, có thể bổ sung cảm biến ngoài trời thật.</code></pre><h3 id="cu-4-nu-api-tr-d-liu-sai-th-sao">Câu 4: Nếu API trả dữ liệu sai thì sao?</h3><pre><code class="hljs text">Thiết bị phụ thuộc vào độ chính xác của nguồn dữ liệu Open-Meteo.
+Trong phạm vi đồ án, dữ liệu API được xem là dữ liệu tham khảo ngoài trời.
+Khi triển khai thực tế hơn, có thể so sánh với nguồn khác hoặc cảm biến ngoài trời để hiệu chỉnh.</code></pre><h3 id="cu-5-v-sao-bme280-cn-t-xa-esp32">Câu 5: Vì sao BME280 cần đặt xa ESP32?</h3><pre><code class="hljs text">ESP32 và mạch nguồn có thể sinh nhiệt khi hoạt động, đặc biệt lúc WiFi truyền dữ liệu.
+Nếu BME280 đặt quá gần, nhiệt từ ESP32 có thể làm nhiệt độ đo được cao hơn thực tế.
+Vì vậy cảm biến nên đặt ở vị trí thoáng và cách xa nguồn nhiệt.</code></pre><h3 id="cu-6-v-sao-dng-deep-sleep-m-khng-dng-delay">Câu 6: Vì sao dùng Deep Sleep mà không dùng delay?</h3><pre><code class="hljs text">delay chỉ làm chương trình chờ, nhưng CPU và nhiều phần cứng vẫn tiêu thụ điện.
+Deep Sleep tắt phần lớn khối bên trong ESP32 nên tiết kiệm điện hơn rất nhiều.
+Với thiết bị dùng pin, Deep Sleep phù hợp hơn delay.</code></pre><hr>
+<h1 id="chng-3-thit-k-v-trin-khai-thit-b">CHƯƠNG 3. THIẾT KẾ VÀ TRIỂN KHAI THIẾT BỊ</h1><h2 id="31-chng-3-mun-ni-iu-g">3.1. Chương 3 muốn nói điều gì?</h2><p>Chương 3 trả lời câu hỏi:</p>
+<ul>
+<li>Em đã biến ý tưởng thành mạch và chương trình như thế nào?</li>
+<li>Linh kiện cụ thể là gì?</li>
+<li>Các chân ESP32 được nối ra sao?</li>
+<li>Firmware tổ chức theo luồng nào?</li>
+<li>Mạch nguồn, cảm biến, màn hình, nút nhấn, LED, buzzer hoạt động thế nào?</li>
+</ul>
+<p>Chương này là phần giám khảo rất dễ hỏi sâu vì liên quan trực tiếp đến sản phẩm của bạn.</p>
+<h2 id="32-danh-sch-khi-phn-cng">3.2. Danh sách khối phần cứng</h2><table>
+<thead>
+<tr>
+<th>Khối</th>
+<th>Linh kiện</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Xử lý trung tâm</td>
+<td>ESP32 DevKit</td>
+<td>Điều khiển toàn hệ thống</td>
+</tr>
+<tr>
+<td>Cảm biến trong nhà</td>
+<td>BME280</td>
+<td>Đo nhiệt độ, độ ẩm, áp suất</td>
+</tr>
+<tr>
+<td>Hiển thị</td>
+<td>E-Ink 2.9 inch</td>
+<td>Hiển thị dữ liệu thời tiết</td>
+</tr>
+<tr>
+<td>Nguồn</td>
+<td>Pin Li-Po, TP4056, MT3608</td>
+<td>Cấp nguồn và sạc</td>
+</tr>
+<tr>
+<td>Tương tác</td>
+<td>Nút nhấn, LED, buzzer</td>
+<td>Báo trạng thái, đánh thức</td>
+</tr>
+<tr>
+<td>Đọc pin</td>
+<td>R7/R8 100k, GPIO34</td>
+<td>Chia áp để ADC đọc mức pin</td>
+</tr>
+</tbody></table>
+<h2 id="33-s-lung-d-liu">3.3. Sơ đồ luồng dữ liệu</h2><div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20LR%0A%20%20%20%20A%5BBME280%5D%20--%3E%7CI2C%7C%20C%5BESP32%5D%0A%20%20%20%20B%5BOpen-Meteo%20API%5D%20--%3E%7CJSON%20qua%20WiFi%7C%20C%0A%20%20%20%20C%20--%3E%7CSPI%7C%20D%5BE-Ink%5D%0A%20%20%20%20C%20--%3E%7CGPIO%7C%20E%5BLED%2FBuzzer%5D%0A%20%20%20%20F%5BPin%20qua%20c%E1%BA%A7u%20chia%20%C3%A1p%5D%20--%3E%7CADC%20GPIO34%7C%20C%0A%20%20%20%20C%20--%3E%7CDeep%20Sleep%7C%20G%5BTi%E1%BA%BFt%20ki%E1%BB%87m%20n%C4%83ng%20l%C6%B0%E1%BB%A3ng%5D%0A%20%20%20%20C%20-.-%3E%7CHTTP%20POST%20b%E1%BA%A3n%20c%E1%BA%A3i%20ti%E1%BA%BFn%7C%20H%5BInfluxDB%20Cloud%5D" id="mermaid-diagram-9oq5jf3ta" class="diagram-surface mermaid">flowchart LR
+    A[BME280] --&gt;|I2C| C[ESP32]
+    B[Open-Meteo API] --&gt;|JSON qua WiFi| C
+    C --&gt;|SPI| D[E-Ink]
+    C --&gt;|GPIO| E[LED/Buzzer]
+    F[Pin qua cầu chia áp] --&gt;|ADC GPIO34| C
+    C --&gt;|Deep Sleep| G[Tiết kiệm năng lượng]
+    C -.-&gt;|HTTP POST bản cải tiến| H[InfluxDB Cloud]</div></div><h2 id="34-kt-ni-chn-quan-trng">3.4. Kết nối chân quan trọng</h2><table>
+<thead>
+<tr>
+<th>Chức năng</th>
+<th align="right">Chân ESP32</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>E-Ink MOSI/DIN</td>
+<td align="right">GPIO23</td>
+<td>Dữ liệu SPI</td>
+</tr>
+<tr>
+<td>E-Ink CLK/SCK</td>
+<td align="right">GPIO18</td>
+<td>Clock SPI</td>
+</tr>
+<tr>
+<td>E-Ink CS</td>
+<td align="right">GPIO5</td>
+<td>Chọn màn hình</td>
+</tr>
+<tr>
+<td>E-Ink DC</td>
+<td align="right">GPIO17</td>
+<td>Chọn lệnh/dữ liệu</td>
+</tr>
+<tr>
+<td>E-Ink RST</td>
+<td align="right">GPIO16</td>
+<td>Reset màn hình</td>
+</tr>
+<tr>
+<td>E-Ink BUSY</td>
+<td align="right">GPIO4</td>
+<td>Báo màn hình đang bận</td>
+</tr>
+<tr>
+<td>BME280 SDA</td>
+<td align="right">GPIO21</td>
+<td>I2C data</td>
+</tr>
+<tr>
+<td>BME280 SCL</td>
+<td align="right">GPIO22</td>
+<td>I2C clock</td>
+</tr>
+<tr>
+<td>LED xanh</td>
+<td align="right">GPIO12</td>
+<td>Báo trạng thái</td>
+</tr>
+<tr>
+<td>LED đỏ</td>
+<td align="right">GPIO13</td>
+<td>Báo lỗi/trạng thái</td>
+</tr>
+<tr>
+<td>Buzzer</td>
+<td align="right">GPIO14</td>
+<td>Qua transistor S8050</td>
+</tr>
+<tr>
+<td>Nút wake/update</td>
+<td align="right">GPIO33</td>
+<td>Hỗ trợ wake từ Deep Sleep</td>
+</tr>
+<tr>
+<td>Đọc pin</td>
+<td align="right">GPIO34</td>
+<td>ADC input only</td>
+</tr>
+</tbody></table>
+<p>Điểm cần nhớ:</p>
+<ul>
+<li>GPIO34 chỉ là input, phù hợp đọc ADC mức pin.</li>
+<li>GPIO33 có thể dùng làm chân đánh thức ESP32.</li>
+<li>E-Ink dùng nhiều chân điều khiển hơn cảm biến vì cần SPI và các chân phụ.</li>
+</ul>
+<h2 id="35-mch-c-mc-pin-hot-ng-th-no">3.5. Mạch đọc mức pin hoạt động thế nào?</h2><p>ESP32 ADC không được đo trực tiếp điện áp pin Li-Po 4.2V nếu giới hạn ADC chỉ khoảng 3.3V. Vì vậy cần cầu chia áp.</p>
+<p>Mạch:</p>
+<pre><code class="hljs text">VBAT_SW --- R7 100k ---+--- GPIO34
+                       |
+                     R8 100k
+                       |
+                      GND</code></pre><p>Vì R7 = R8 = 100k:</p>
+<pre><code class="hljs text">V_ADC = V_BAT / 2
+V_BAT = V_ADC * 2</code></pre><p>Nếu ADC quy đổi theo 3.3V:</p>
+<pre><code class="hljs text">V_ADC ≈ raw * 3.3 / 4095
+V_BAT ≈ raw * 3.3 * 2 / 4095
+V_BAT ≈ raw * 6.6 / 4095</code></pre><p>Lý do dùng 100k:</p>
+<ul>
+<li>Dòng rò qua cầu chia áp nhỏ.</li>
+<li>Giảm tiêu thụ pin.</li>
+</ul>
+<p>Nhược điểm:</p>
+<ul>
+<li>Trở lớn làm ADC dễ nhiễu hơn.</li>
+<li>Có thể cần đọc nhiều lần rồi lấy trung bình.</li>
+</ul>
+<h2 id="36-mch-buzzer-dng-transistor-lm-g">3.6. Mạch buzzer dùng transistor để làm gì?</h2><p>ESP32 GPIO không nên cấp dòng trực tiếp cho tải có dòng lớn hơn khả năng chân GPIO. Vì vậy dùng transistor S8050 như công tắc điện tử.</p>
+<p>Nguyên lý:</p>
+<ul>
+<li>GPIO14 xuất mức HIGH.</li>
+<li>Dòng nhỏ đi qua điện trở base R6.</li>
+<li>Transistor dẫn.</li>
+<li>Dòng chạy qua buzzer xuống GND.</li>
+<li>Buzzer kêu.</li>
+</ul>
+<p>Sơ đồ:</p>
+<pre><code class="hljs text">3.3V --- Buzzer --- Collector S8050
+                     Emitter --- GND
+GPIO14 --- R6 --- Base</code></pre><p>Nếu bị hỏi vì sao cần R6:</p>
+<pre><code class="hljs text">R6 giới hạn dòng vào chân base của transistor, bảo vệ GPIO ESP32 và transistor.</code></pre><h2 id="37-nt-nhn-sw2-v-deep-sleep-wake">3.7. Nút nhấn SW2 và Deep Sleep wake</h2><p>Nút nhấn dùng để đánh thức ESP32 hoặc yêu cầu cập nhật thủ công. Cách đấu lý tưởng:</p>
+<pre><code class="hljs text">GPIO33 --- nút nhấn --- GND
+GPIO33 được kéo lên HIGH bằng điện trở pull-up
+Khi nhấn, GPIO33 xuống LOW</code></pre><p>ESP32 có thể cấu hình wake-up khi GPIO33 ở mức LOW.</p>
+<p>Nếu phần cứng nút nhấn đấu chưa tối ưu, có thể xử lý bằng phần mềm trong một số trường hợp, nhưng mạch tốt nhất vẫn là:</p>
+<ul>
+<li>Một đầu nút vào GPIO33.</li>
+<li>Một đầu nút xuống GND.</li>
+<li>Có pull-up nội hoặc điện trở kéo lên ngoài.</li>
+<li>Không đặt điện trở nối tiếp khiến mức logic không rõ nếu không cần thiết.</li>
+</ul>
+<h2 id="38-v-sao-ban-u-dng-ht7333-b-li-v-chuyn-sang-mt3608">3.8. Vì sao ban đầu dùng HT7333 bị lỗi và chuyển sang MT3608?</h2><p>Đây là điểm nên trình bày như <strong>quá trình cải tiến sau kiểm thử</strong>, không nên nói là “em làm sai hoàn toàn”.</p>
+<p>Cách diễn giải hợp lý:</p>
+<pre><code class="hljs text">Ban đầu em thử hướng cấp 3.3V trực tiếp bằng IC ổn áp HT7333 vì mạch đơn giản và lý thuyết phù hợp với điện áp ESP32.
+Tuy nhiên khi kiểm thử thực tế, ESP32 có dòng đỉnh lớn lúc bật WiFi, dẫn đến nguồn 3.3V không ổn định và các linh kiện khác hoạt động không ổn định.
+Sau khi phân tích, em chuyển sang dùng MT3608 nâng điện áp pin lên 5V rồi cấp vào VIN của ESP32.
+Board ESP32 sau đó dùng ổn áp tích hợp để tạo 3.3V, giúp hệ thống ổn định hơn.
+Đây là cải tiến dựa trên kết quả thực nghiệm.</code></pre><p>Không nên nói:</p>
+<pre><code class="hljs text">Mạch cũ sai nên em thay đại.</code></pre><p>Nên nói:</p>
+<pre><code class="hljs text">Phương án đầu chưa đáp ứng tốt dòng tải thực tế, đặc biệt khi WiFi hoạt động, nên em cải tiến khối nguồn để tăng độ ổn định.</code></pre><h2 id="39-firmware-c-t-chc-ra-sao">3.9. Firmware được tổ chức ra sao?</h2><p>Dù code nằm trong một file <code>.ino</code>, có thể mô tả firmware theo các module chức năng:</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Nhiệm vụ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WiFi/NTP</td>
+<td>Kết nối mạng và lấy thời gian</td>
+</tr>
+<tr>
+<td>Weather API</td>
+<td>Gửi request, nhận JSON, parse dữ liệu</td>
+</tr>
+<tr>
+<td>Sensor</td>
+<td>Đọc BME280</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>Vẽ giao diện lên E-Ink</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>Deep Sleep, wake-up, đọc pin</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>LED, buzzer, Serial Monitor</td>
+</tr>
+<tr>
+<td>Cloud extension</td>
+<td>Gửi dữ liệu lên InfluxDB nếu dùng bản cải tiến</td>
+</tr>
+</tbody></table>
+<p>Luồng firmware:</p>
+<div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20TD%0A%20%20%20%20A%5Bsetup%5D%20--%3E%20B%5BKh%E1%BB%9Fi%20t%E1%BA%A1o%20Serial%2C%20GPIO%2C%20SPI%2C%20I2C%5D%0A%20%20%20%20B%20--%3E%20C%5BKh%E1%BB%9Fi%20t%E1%BA%A1o%20BME280%20v%C3%A0%20E-Ink%5D%0A%20%20%20%20C%20--%3E%20D%5BK%E1%BA%BFt%20n%E1%BB%91i%20WiFi%5D%0A%20%20%20%20D%20--%3E%20E%5B%C4%90%E1%BB%93ng%20b%E1%BB%99%20NTP%5D%0A%20%20%20%20E%20--%3E%20F%5B%C4%90%E1%BB%8Dc%20c%E1%BA%A3m%20bi%E1%BA%BFn%20trong%20nh%C3%A0%5D%0A%20%20%20%20F%20--%3E%20G%5BG%E1%BB%8Di%20Open-Meteo%20API%5D%0A%20%20%20%20G%20--%3E%20H%5BParse%20JSON%5D%0A%20%20%20%20H%20--%3E%20I%5BT%C3%ADnh%20to%C3%A1n%20d%E1%BB%AF%20li%E1%BB%87u%20c%E1%BA%A7n%20hi%E1%BB%83n%20th%E1%BB%8B%5D%0A%20%20%20%20I%20--%3E%20J%5BC%E1%BA%ADp%20nh%E1%BA%ADt%20E-Ink%5D%0A%20%20%20%20J%20--%3E%20K%5BG%E1%BB%ADi%20InfluxDB%20n%E1%BA%BFu%20b%E1%BA%ADt%5D%0A%20%20%20%20K%20--%3E%20L%5BC%E1%BA%A5u%20h%C3%ACnh%20wake-up%5D%0A%20%20%20%20L%20--%3E%20M%5BDeep%20Sleep%5D" id="mermaid-diagram-exxkt2xrw" class="diagram-surface mermaid">flowchart TD
+    A[setup] --&gt; B[Khởi tạo Serial, GPIO, SPI, I2C]
+    B --&gt; C[Khởi tạo BME280 và E-Ink]
+    C --&gt; D[Kết nối WiFi]
+    D --&gt; E[Đồng bộ NTP]
+    E --&gt; F[Đọc cảm biến trong nhà]
+    F --&gt; G[Gọi Open-Meteo API]
+    G --&gt; H[Parse JSON]
+    H --&gt; I[Tính toán dữ liệu cần hiển thị]
+    I --&gt; J[Cập nhật E-Ink]
+    J --&gt; K[Gửi InfluxDB nếu bật]
+    K --&gt; L[Cấu hình wake-up]
+    L --&gt; M[Deep Sleep]</div></div><h2 id="310-v-sao-hin-th-trc-ri-mi-gi-d-liu-ln-cloud">3.10. Vì sao hiển thị trước rồi mới gửi dữ liệu lên cloud?</h2><p>Ở bản cải tiến có gửi dữ liệu lên InfluxDB, thứ tự hợp lý là:</p>
+<ol>
+<li>Đọc dữ liệu.</li>
+<li>Hiển thị lên E-Ink.</li>
+<li>Sau đó mới gửi cloud.</li>
+</ol>
+<p>Lý do:</p>
+<pre><code class="hljs text">Màn hình là chức năng cốt lõi của thiết bị.
+Nếu gửi cloud bị chậm hoặc lỗi mạng, người dùng vẫn cần thấy dữ liệu trên thiết bị trước.
+Vì vậy cập nhật E-Ink trước giúp trải nghiệm tốt hơn và tránh màn hình chờ quá lâu.</code></pre><h2 id="311-thit-k-pcbth-cng-cn-ch-g">3.11. Thiết kế PCB/thủ công cần chú ý gì?</h2><p>Vì mạch in thủ công bằng laser và khoan tay, cần ưu tiên độ dễ gia công:</p>
+<ul>
+<li>Đường nguồn nên to hơn đường tín hiệu.</li>
+<li>Pad linh kiện nên đủ lớn để khoan và hàn không bong.</li>
+<li>Tránh đường mạch quá sát nhau nếu không chắc chất lượng in/ăn mòn.</li>
+<li>GND nên có đường riêng cho các nhánh quan trọng, dù có phủ đồng GND.</li>
+<li>Không đặt via hoặc pad quá nhỏ.</li>
+<li>Với module dòng lớn như MT3608, TP4056, đường nguồn và GND nên ngắn, rộng.</li>
+<li>Tụ lọc nên đặt gần chân nguồn của module/cảm biến.</li>
+</ul>
+<p>Về phủ đồng GND:</p>
+<pre><code class="hljs text">Phủ đồng GND giúp giảm trở kháng mass và tận dụng diện tích đồng.
+Tuy nhiên không nên phụ thuộc hoàn toàn vào phủ đồng nếu đường nối GND bị hẹp, đứt hoặc tạo đảo đồng.
+Các đường GND quan trọng vẫn nên có track riêng, sau đó phủ đồng sẽ nối bổ sung.</code></pre><p>Nếu thấy lớp phủ “ghi đè” lên đường GND riêng trong KiCad, đó thường là hiển thị bình thường vì cùng net GND. Về điện, chúng nối chung với nhau. Quan trọng là phải kiểm tra DRC, đảo đồng và các khe hẹp.</p>
+<h2 id="312-nhng-li-trin-khai-d-b-hi">3.12. Những lỗi triển khai dễ bị hỏi</h2><h3 id="li-1-cp-ngun-khng-dng">Lỗi 1: Cấp nguồn không đủ dòng</h3><p>ESP32 khi WiFi hoạt động có dòng đỉnh cao. Nếu nguồn yếu, thiết bị reset hoặc cảm biến lỗi.</p>
+<p>Cách trả lời:</p>
+<pre><code class="hljs text">Em đã phát hiện qua kiểm thử thực tế và cải tiến khối nguồn bằng MT3608.</code></pre><h3 id="li-2-bme280-b-nh-hng-nhit">Lỗi 2: BME280 bị ảnh hưởng nhiệt</h3><p>Nếu đặt gần ESP32 hoặc mạch nguồn, nhiệt độ đo có thể cao.</p>
+<p>Cách trả lời:</p>
+<pre><code class="hljs text">Đây là hạn chế của nguyên mẫu. Khi hoàn thiện, em sẽ đặt cảm biến xa nguồn nhiệt hoặc bố trí khe thoáng/vỏ phù hợp.</code></pre><h3 id="li-3-e-ink-cp-nht-chm">Lỗi 3: E-Ink cập nhật chậm</h3><p>Đây là đặc tính của E-Ink, không phải lỗi nghiêm trọng.</p>
+<p>Cách trả lời:</p>
+<pre><code class="hljs text">Do dữ liệu thời tiết cập nhật chậm nên tốc độ refresh của E-Ink vẫn đáp ứng yêu cầu.</code></pre><h3 id="li-4-api-ph-thuc-internet">Lỗi 4: API phụ thuộc Internet</h3><p>Nếu mất mạng thì dữ liệu ngoài trời không cập nhật.</p>
+<p>Cách trả lời:</p>
+<pre><code class="hljs text">Thiết bị vẫn có thể hiển thị dữ liệu trong nhà và dữ liệu ngoài trời gần nhất nếu firmware lưu cache.</code></pre><h2 id="313-cu-hi-vn-p-chng-3">3.13. Câu hỏi vấn đáp chương 3</h2><h3 id="cu-1-em-hy-m-t-ng-ngun-ca-mch">Câu 1: Em hãy mô tả đường nguồn của mạch.</h3><pre><code class="hljs text">Nguồn chính là pin Li-Po. Pin đi qua module TP4056 để sạc và bảo vệ, sau đó qua công tắc SW1.
+Sau công tắc, điện áp pin được đưa vào MT3608 để nâng lên 5V.
+Điện áp 5V cấp vào chân VIN của ESP32 DevKit, rồi ổn áp trên board tạo 3.3V cấp cho ESP32 và các linh kiện như BME280, E-Ink.</code></pre><h3 id="cu-2-v-sao-khng-cp-thng-pin-li-po-vo-esp32">Câu 2: Vì sao không cấp thẳng pin Li-Po vào ESP32?</h3><pre><code class="hljs text">Pin Li-Po thay đổi từ khoảng 4.2V khi đầy xuống thấp hơn khi xả.
+ESP32 cần nguồn 3.3V ổn định, còn chân VIN thường cần khoảng 5V để qua ổn áp trên board.
+Nếu cấp không đúng, nguồn có thể không ổn định, đặc biệt lúc WiFi hoạt động.</code></pre><h3 id="cu-3-v-sao-dng-gpio34-c-pin">Câu 3: Vì sao dùng GPIO34 đọc pin?</h3><pre><code class="hljs text">GPIO34 là chân input only và có chức năng ADC, phù hợp để đọc điện áp.
+Vì chân này không cần xuất tín hiệu, dùng nó cho đo pin là hợp lý.</code></pre><h3 id="cu-4-v-sao-phi-chia-p-trc-khi-a-vo-gpio34">Câu 4: Vì sao phải chia áp trước khi đưa vào GPIO34?</h3><pre><code class="hljs text">Điện áp pin Li-Po khi đầy khoảng 4.2V, có thể vượt mức đo an toàn của ADC ESP32.
+Cầu chia áp R7/R8 làm điện áp đưa vào GPIO34 còn một nửa, giúp bảo vệ chân ADC.</code></pre><h3 id="cu-5-v-sao-dng-transistor-cho-buzzer">Câu 5: Vì sao dùng transistor cho buzzer?</h3><pre><code class="hljs text">GPIO của ESP32 chỉ nên điều khiển dòng nhỏ.
+Buzzer có thể cần dòng lớn hơn khả năng GPIO, nên transistor được dùng như công tắc điện tử để cấp dòng cho buzzer.</code></pre><h3 id="cu-6-nu-hi-mch-pcb-ti-u-cha-nn-tr-li-sao">Câu 6: Nếu hỏi “mạch PCB đã tối ưu chưa” nên trả lời sao?</h3><pre><code class="hljs text">Mạch hiện tại đáp ứng mức nguyên mẫu và in thủ công, nên em ưu tiên đường mạch đủ rộng, pad đủ lớn và kiểm tra DRC.
+Tuy nhiên nếu sản xuất chuyên nghiệp, em có thể tối ưu lại kích thước board, giảm chiều dài đường tín hiệu, bố trí ground plane tốt hơn và dùng linh kiện SMD phù hợp.</code></pre><h3 id="cu-7-v-sao-khng-lm-pcb-hai-lp-chuyn-nghip">Câu 7: Vì sao không làm PCB hai lớp chuyên nghiệp?</h3><pre><code class="hljs text">Do phạm vi đồ án và điều kiện gia công, em ưu tiên mạch có thể in thủ công, dễ khoan và dễ hàn.
+PCB chuyên nghiệp sẽ đẹp và ổn định hơn, nhưng chi phí và thời gian đặt mạch cao hơn.</code></pre><hr>
+<h1 id="chng-4-kim-th-v-nh-gi-kt-qu">CHƯƠNG 4. KIỂM THỬ VÀ ĐÁNH GIÁ KẾT QUẢ</h1><h2 id="41-chng-4-mun-ni-iu-g">4.1. Chương 4 muốn nói điều gì?</h2><p>Chương 4 chứng minh rằng thiết bị không chỉ có thiết kế trên giấy mà đã được kiểm thử thực tế.</p>
+<p>Các nội dung chính:</p>
+<ul>
+<li>Môi trường kiểm thử.</li>
+<li>Các trường hợp kiểm thử.</li>
+<li>Kết quả hoạt động.</li>
+<li>Đánh giá tiêu thụ năng lượng.</li>
+<li>Hạn chế còn tồn tại.</li>
+<li>Mức độ đáp ứng yêu cầu ban đầu.</li>
+</ul>
+<p>Khi vấn đáp chương 4, giám khảo thường hỏi:</p>
+<ul>
+<li>Em kiểm thử thế nào?</li>
+<li>Kết quả có đáng tin không?</li>
+<li>Sai số đến từ đâu?</li>
+<li>Vì sao pin dùng được lâu như vậy?</li>
+<li>Hạn chế lớn nhất là gì?</li>
+</ul>
+<h2 id="42-cc-nhm-kim-th-chnh">4.2. Các nhóm kiểm thử chính</h2><table>
+<thead>
+<tr>
+<th>Nhóm kiểm thử</th>
+<th>Mục tiêu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nguồn</td>
+<td>Kiểm tra thiết bị bật ổn định, không reset</td>
+</tr>
+<tr>
+<td>WiFi/NTP</td>
+<td>Kiểm tra kết nối mạng và thời gian</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Kiểm tra lấy dữ liệu ngoài trời</td>
+</tr>
+<tr>
+<td>BME280</td>
+<td>Kiểm tra đo trong nhà</td>
+</tr>
+<tr>
+<td>E-Ink</td>
+<td>Kiểm tra hiển thị rõ và đúng bố cục</td>
+</tr>
+<tr>
+<td>Deep Sleep</td>
+<td>Kiểm tra ngủ/thức theo chu kỳ</td>
+</tr>
+<tr>
+<td>Nút nhấn</td>
+<td>Kiểm tra đánh thức thủ công</td>
+</tr>
+<tr>
+<td>Pin/ADC</td>
+<td>Kiểm tra ước lượng mức pin</td>
+</tr>
+<tr>
+<td>Tổng thể</td>
+<td>Kiểm tra hoạt động liên tục nhiều chu kỳ</td>
+</tr>
+</tbody></table>
+<h2 id="43-lung-kim-th-tng-th">4.3. Luồng kiểm thử tổng thể</h2><div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20TD%0A%20%20%20%20A%5BC%E1%BA%A5p%20ngu%E1%BB%93n%5D%20--%3E%20B%5BESP32%20boot%5D%0A%20%20%20%20B%20--%3E%20C%7BWiFi%20OK%3F%7D%0A%20%20%20%20C%20--%3E%7CC%C3%B3%7C%20D%5BNTP%20%2B%20API%5D%0A%20%20%20%20C%20--%3E%7CKh%C3%B4ng%7C%20E%5BHi%E1%BB%83n%20th%E1%BB%8B%20l%E1%BB%97i%20ho%E1%BA%B7c%20d%E1%BB%AF%20li%E1%BB%87u%20c%C5%A9%5D%0A%20%20%20%20D%20--%3E%20F%5B%C4%90%E1%BB%8Dc%20BME280%5D%0A%20%20%20%20E%20--%3E%20F%0A%20%20%20%20F%20--%3E%20G%5BC%E1%BA%ADp%20nh%E1%BA%ADt%20E-Ink%5D%0A%20%20%20%20G%20--%3E%20H%5B%C4%90o%20d%C3%B2ng%20ti%C3%AAu%20th%E1%BB%A5%5D%0A%20%20%20%20H%20--%3E%20I%5BDeep%20Sleep%5D%0A%20%20%20%20I%20--%3E%20J%7BWake%20OK%3F%7D%0A%20%20%20%20J%20--%3E%7CTimer%7C%20B%0A%20%20%20%20J%20--%3E%7CN%C3%BAt%20nh%E1%BA%A5n%7C%20B" id="mermaid-diagram-6tfhmezp1" class="diagram-surface mermaid">flowchart TD
+    A[Cấp nguồn] --&gt; B[ESP32 boot]
+    B --&gt; C{WiFi OK?}
+    C --&gt;|Có| D[NTP + API]
+    C --&gt;|Không| E[Hiển thị lỗi hoặc dữ liệu cũ]
+    D --&gt; F[Đọc BME280]
+    E --&gt; F
+    F --&gt; G[Cập nhật E-Ink]
+    G --&gt; H[Đo dòng tiêu thụ]
+    H --&gt; I[Deep Sleep]
+    I --&gt; J{Wake OK?}
+    J --&gt;|Timer| B
+    J --&gt;|Nút nhấn| B</div></div><h2 id="44-kt-qu-kim-th-chc-nng">4.4. Kết quả kiểm thử chức năng</h2><p>Các kết quả quan trọng nên nhớ:</p>
+<ul>
+<li>Thiết bị kết nối WiFi được.</li>
+<li>NTP đồng bộ được thời gian.</li>
+<li>API Open-Meteo trả dữ liệu và firmware parse được JSON.</li>
+<li>BME280 đọc được nhiệt độ, độ ẩm, áp suất.</li>
+<li>E-Ink hiển thị được nhiều thông số.</li>
+<li>Chu kỳ cập nhật khoảng 15 phút.</li>
+<li>Deep Sleep hoạt động.</li>
+<li>Nút nhấn có thể đánh thức/cập nhật.</li>
+<li>Mức pin đọc được qua ADC.</li>
+</ul>
+<p>Nếu giám khảo hỏi “đạt hay chưa”, nên nói:</p>
+<pre><code class="hljs text">Các chức năng chính đã hoạt động đúng trong phạm vi nguyên mẫu.
+Một số điểm như độ chính xác cảm biến, tiêu thụ nguồn và bố trí cơ khí vẫn còn có thể cải thiện.</code></pre><h2 id="45-sai-s-cm-bin-n-t-u">4.5. Sai số cảm biến đến từ đâu?</h2><p>Sai số BME280 có thể đến từ:</p>
+<ul>
+<li>Vị trí đặt cảm biến gần ESP32.</li>
+<li>Nhiệt từ mạch nguồn.</li>
+<li>Luồng khí trong phòng không đều.</li>
+<li>Sai số của cảm biến tham chiếu.</li>
+<li>Thời gian ổn định cảm biến chưa đủ.</li>
+<li>Độ phân giải và hiệu chuẩn của cảm biến.</li>
+</ul>
+<p>Trả lời gợi ý:</p>
+<pre><code class="hljs text">Sai số đo nhiệt độ và độ ẩm không chỉ đến từ bản thân cảm biến mà còn do cách bố trí phần cứng.
+Nếu BME280 đặt gần ESP32 hoặc mạch nguồn, nhiệt phát ra có thể làm nhiệt độ đo cao hơn thực tế.
+Trong bản hoàn thiện, em sẽ đặt cảm biến xa nguồn nhiệt và có khe thoáng khí.</code></pre><h2 id="46-nh-gi-tiu-th-nng-lng">4.6. Đánh giá tiêu thụ năng lượng</h2><p>Thiết bị có hai trạng thái chính:</p>
+<table>
+<thead>
+<tr>
+<th>Trạng thái</th>
+<th>Đặc điểm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Active</td>
+<td>ESP32 bật WiFi, đọc cảm biến, gọi API, cập nhật E-Ink</td>
+</tr>
+<tr>
+<td>Deep Sleep</td>
+<td>ESP32 ngủ, WiFi tắt, màn hình giữ hình</td>
+</tr>
+</tbody></table>
+<p>Trong một chu kỳ 15 phút:</p>
+<ul>
+<li>Thời gian active khoảng vài chục giây.</li>
+<li>Thời gian còn lại là Deep Sleep.</li>
+</ul>
+<p>Công thức dòng trung bình:</p>
+<pre><code class="hljs text">I_avg = (I_active * t_active + I_sleep * t_sleep) / T_cycle</code></pre><p>Ví dụ gần với báo cáo:</p>
+<pre><code class="hljs text">I_active ≈ 150 mA
+t_active ≈ 22 s
+I_sleep ≈ 0.45 mA
+t_sleep ≈ 878 s
+T_cycle = 900 s
+
+I_avg ≈ (150 * 22 + 0.45 * 878) / 900
+I_avg ≈ 4.1 mA</code></pre><p>Thời gian pin lý thuyết:</p>
+<pre><code class="hljs text">T_pin ≈ dung lượng pin / I_avg</code></pre><p>Nếu pin 850 mAh:</p>
+<pre><code class="hljs text">T_pin ≈ 850 / 4.1 ≈ 207 giờ ≈ 8.6 ngày</code></pre><p>Lưu ý khi trình bày:</p>
+<pre><code class="hljs text">Đây là ước lượng lý thuyết dựa trên dòng trung bình.
+Thực tế có thể thấp hơn do hiệu suất MT3608, tổn hao AMS1117, dung lượng pin thực, nhiệt độ và chất lượng pin.</code></pre><h2 id="47-v-sao-deep-sleep-gip-tng-thi-lng-pin-mnh">4.7. Vì sao Deep Sleep giúp tăng thời lượng pin mạnh?</h2><p>Nếu ESP32 chạy liên tục với WiFi, dòng có thể ở mức hàng chục đến hàng trăm mA. Nếu dùng pin 850 mAh, thời gian hoạt động chỉ vài giờ.</p>
+<p>Nhưng nếu mỗi 15 phút chỉ thức dậy khoảng 20-30 giây rồi ngủ, phần lớn thời gian dòng chỉ còn rất nhỏ. Vì vậy dòng trung bình giảm mạnh.</p>
+<p>Trả lời mẫu:</p>
+<pre><code class="hljs text">Deep Sleep hiệu quả vì thời tiết không cần cập nhật liên tục.
+Thiết bị chỉ cần thức dậy để lấy dữ liệu và cập nhật màn hình, sau đó ngủ trong phần lớn chu kỳ.
+Nhờ vậy dòng trung bình giảm từ mức hàng chục hoặc hàng trăm mA xuống chỉ vài mA.</code></pre><h2 id="48-hn-ch-ca-kt-qu-kim-th">4.8. Hạn chế của kết quả kiểm thử</h2><p>Các hạn chế nên chủ động thừa nhận:</p>
+<ul>
+<li>Dòng Deep Sleep chưa cực thấp vì dùng ESP32 DevKit, AMS1117 và MT3608 vẫn có dòng tĩnh.</li>
+<li>BME280 có thể bị ảnh hưởng bởi nhiệt từ ESP32.</li>
+<li>Thiết bị phụ thuộc WiFi và API.</li>
+<li>Vỏ hộp chưa tối ưu cho môi trường ngoài trời.</li>
+<li>ADC ESP32 chỉ ước lượng mức pin, không chính xác như IC đo pin chuyên dụng.</li>
+<li>PCB thủ công có giới hạn về độ nhỏ của đường mạch và pad.</li>
+<li>E-Ink refresh chậm.</li>
+</ul>
+<p>Cách nói tốt:</p>
+<pre><code class="hljs text">Trong phạm vi đồ án, các hạn chế này không làm mất chức năng chính.
+Tuy nhiên nếu phát triển thành sản phẩm hoàn chỉnh, em sẽ tối ưu nguồn, bố trí cảm biến xa nguồn nhiệt, dùng mạch đo pin chuyên dụng và thiết kế vỏ bảo vệ tốt hơn.</code></pre><h2 id="49-mc-p-ng-yu-cu">4.9. Mức độ đáp ứng yêu cầu</h2><table>
+<thead>
+<tr>
+<th>Yêu cầu</th>
+<th>Đánh giá</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Đo dữ liệu trong nhà</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>Lấy dữ liệu ngoài trời</td>
+<td>Đạt khi có WiFi</td>
+</tr>
+<tr>
+<td>Hiển thị E-Ink</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>Chu kỳ cập nhật</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>Deep Sleep</td>
+<td>Đạt, nhưng còn tối ưu được</td>
+</tr>
+<tr>
+<td>Dùng pin</td>
+<td>Đạt mức nguyên mẫu</td>
+</tr>
+<tr>
+<td>Độ chính xác</td>
+<td>Chấp nhận được, còn phụ thuộc bố trí</td>
+</tr>
+<tr>
+<td>Chi phí</td>
+<td>Đạt trong phạm vi sinh viên</td>
+</tr>
+<tr>
+<td>Ổn định lâu dài</td>
+<td>Đạt cơ bản, cần thêm kiểm thử dài hạn</td>
+</tr>
+</tbody></table>
+<h2 id="410-cu-hi-vn-p-chng-4">4.10. Câu hỏi vấn đáp chương 4</h2><h3 id="cu-1-em-kim-th-thit-b-bng-cch-no">Câu 1: Em kiểm thử thiết bị bằng cách nào?</h3><pre><code class="hljs text">Em kiểm thử theo từng khối: nguồn, WiFi, API, cảm biến, màn hình, Deep Sleep và nút nhấn.
+Sau đó em kiểm thử tổng thể bằng cách cho thiết bị chạy nhiều chu kỳ cập nhật liên tục.</code></pre><h3 id="cu-2-kt-qu-o-bme280-c-chnh-xc-khng">Câu 2: Kết quả đo BME280 có chính xác không?</h3><pre><code class="hljs text">Kết quả nằm trong mức chấp nhận được cho nguyên mẫu.
+Sai số có thể đến từ cảm biến, cảm biến tham chiếu và vị trí đặt BME280 gần nguồn nhiệt.
+Nếu cần chính xác hơn, em sẽ hiệu chuẩn và bố trí cảm biến xa ESP32 hơn.</code></pre><h3 id="cu-3-ti-sao-thi-gian-pin-ch-l-c-lng">Câu 3: Tại sao thời gian pin chỉ là ước lượng?</h3><pre><code class="hljs text">Vì thời lượng pin phụ thuộc nhiều yếu tố như dung lượng pin thực tế, hiệu suất mạch boost, dòng tĩnh của linh kiện và thời gian WiFi kết nối.
+Công thức trong báo cáo dùng dòng trung bình để ước lượng, còn thực tế cần đo xả pin dài hạn để chính xác hơn.</code></pre><h3 id="cu-4-hn-ch-ln-nht-ca-n-l-g">Câu 4: Hạn chế lớn nhất của đồ án là gì?</h3><pre><code class="hljs text">Hạn chế lớn nhất là phần nguồn và bố trí cơ khí chưa tối ưu như sản phẩm thương mại.
+ESP32 DevKit, AMS1117 và MT3608 tiện cho nguyên mẫu nhưng chưa phải lựa chọn tiết kiệm điện nhất.
+Ngoài ra cảm biến BME280 cần được đặt xa nguồn nhiệt hơn để tăng độ chính xác.</code></pre><h3 id="cu-5-nu-pht-trin-tip-em-s-ci-tin-g">Câu 5: Nếu phát triển tiếp, em sẽ cải tiến gì?</h3><pre><code class="hljs text">Em sẽ tối ưu mạch nguồn bằng regulator hiệu suất cao hơn, dùng board ESP32 bare module thay vì DevKit để giảm dòng ngủ,
+thiết kế vỏ bảo vệ và vị trí thông gió cho cảm biến, bổ sung OTA, cảm biến ngoài trời hoặc dashboard giám sát từ xa.</code></pre><h3 id="cu-6-lm-sao-chng-minh-deep-sleep-tht-s-hot-ng">Câu 6: Làm sao chứng minh Deep Sleep thật sự hoạt động?</h3><pre><code class="hljs text">Có thể kiểm tra bằng Serial Monitor khi ESP32 thức dậy, kiểm tra boot count tăng sau mỗi lần wake,
+và dùng đồng hồ đo dòng để thấy dòng giảm mạnh khi vào Deep Sleep.</code></pre><hr>
+<h1 id="5-ngn-hng-cu-hi-nhanh-theo-ch-">5. Ngân hàng câu hỏi nhanh theo chủ đề</h1><h2 id="51-cu-hi-v-mc-tiu-v-phm-vi">5.1. Câu hỏi về mục tiêu và phạm vi</h2><h3 id="thit-b-ca-em-gii-quyt-vn-g">Thiết bị của em giải quyết vấn đề gì?</h3><p>Thiết bị giúp người dùng xem nhanh thông tin thời tiết trong nhà và ngoài trời mà không cần mở điện thoại hoặc máy tính.</p>
+<h3 id="-ti-thuc-lnh-vc-no">Đề tài thuộc lĩnh vực nào?</h3><p>Đề tài thuộc hệ thống nhúng và IoT, vì có vi điều khiển, cảm biến, kết nối Internet, API và hiển thị dữ liệu.</p>
+<h3 id="phn-no-l-iot">Phần nào là IoT?</h3><p>ESP32 kết nối WiFi để lấy dữ liệu từ Open-Meteo API và ở bản cải tiến có thể gửi dữ liệu lên InfluxDB Cloud/Grafana.</p>
+<h3 id="phn-no-l-h-thng-nhng">Phần nào là hệ thống nhúng?</h3><p>ESP32 điều khiển cảm biến, màn hình, nguồn, nút nhấn, LED, buzzer và chạy firmware trực tiếp trên phần cứng.</p>
+<h2 id="52-cu-hi-v-esp32">5.2. Câu hỏi về ESP32</h2><h3 id="esp32-c-my-vai-tr-trong-h-thng">ESP32 có mấy vai trò trong hệ thống?</h3><p>ESP32 là bộ xử lý trung tâm, thiết bị mạng WiFi, bộ đọc cảm biến, bộ điều khiển màn hình, bộ quản lý nguồn ngủ/thức và bộ đọc ADC mức pin.</p>
+<h3 id="v-sao-esp32-ph-hp-vi-sinh-vin">Vì sao ESP32 phù hợp với sinh viên?</h3><p>Giá rẻ, dễ mua, hỗ trợ Arduino IDE, nhiều thư viện và cộng đồng lớn.</p>
+<h3 id="chn-no-ca-esp32-cn-ch-">Chân nào của ESP32 cần chú ý?</h3><p>Các chân boot strapping như GPIO0, GPIO2, GPIO12, GPIO15 cần cẩn thận. GPIO34-39 chỉ input. GPIO6-11 thường dùng cho flash, không nên dùng.</p>
+<h2 id="53-cu-hi-v-cm-bin">5.3. Câu hỏi về cảm biến</h2><h3 id="bme280-o-p-sut-lm-g">BME280 đo áp suất để làm gì?</h3><p>Áp suất khí quyển có thể dùng để tham khảo tình trạng thời tiết và xu hướng thay đổi thời tiết. Trong đồ án, áp suất được hiển thị như một thông số môi trường trong nhà.</p>
+<h3 id="ti-sao-m-quan-trng">Tại sao độ ẩm quan trọng?</h3><p>Độ ẩm ảnh hưởng đến cảm giác nóng/lạnh, sức khỏe, nấm mốc và chất lượng không khí trong phòng.</p>
+<h3 id="cm-bin-trong-nh-v-api-ngoi-tri-c-th-lch-nhau-khng">Cảm biến trong nhà và API ngoài trời có thể lệch nhau không?</h3><p>Có. Vì BME280 đo tại vị trí đặt thiết bị trong phòng, còn API là dữ liệu ngoài trời theo vị trí địa lý hoặc mô hình thời tiết.</p>
+<h2 id="54-cu-hi-v-e-ink">5.4. Câu hỏi về E-Ink</h2><h3 id="e-ink-c-cn-in-gi-hnh-khng">E-Ink có cần điện để giữ hình không?</h3><p>Gần như không. Nó chỉ tiêu thụ điện đáng kể khi làm mới hình ảnh.</p>
+<h3 id="v-sao-e-ink-refresh-chm">Vì sao E-Ink refresh chậm?</h3><p>Do phải di chuyển các hạt mang điện trong lớp hiển thị, không phải bật/tắt điểm ảnh phát sáng như OLED.</p>
+<h3 id="c-th-hin-th-animation-trn-e-ink-khng">Có thể hiển thị animation trên E-Ink không?</h3><p>Không phù hợp. E-Ink dành cho nội dung tĩnh hoặc cập nhật chậm.</p>
+<h2 id="55-cu-hi-v-ngun">5.5. Câu hỏi về nguồn</h2><h3 id="v-sao-dng-pin-li-po">Vì sao dùng pin Li-Po?</h3><p>Pin Li-Po nhỏ, nhẹ, dễ sạc và có điện áp phù hợp cho thiết bị di động.</p>
+<h3 id="v-sao-cn-tp4056">Vì sao cần TP4056?</h3><p>TP4056 giúp sạc pin Li-Po 1 cell đúng cách. Module có bảo vệ còn giúp giảm rủi ro quá sạc, quá xả, quá dòng.</p>
+<h3 id="v-sao-cn-t-100uf">Vì sao cần tụ 100uF?</h3><p>Tụ lớn giúp ổn định nguồn khi tải thay đổi đột ngột, đặc biệt khi ESP32 bật WiFi hoặc màn hình refresh.</p>
+<h3 id="v-sao-cn-t-100nf-gn-bme280esp32">Vì sao cần tụ 100nF gần BME280/ESP32?</h3><p>Tụ 100nF lọc nhiễu cao tần và giúp điện áp cấp cho IC ổn định hơn.</p>
+<h2 id="56-cu-hi-v-phn-mm">5.6. Câu hỏi về phần mềm</h2><h3 id="firmware-chy-trong-setup-hay-loop">Firmware chạy trong <code>setup()</code> hay <code>loop()</code>?</h3><p>Với thiết bị dùng Deep Sleep, phần lớn công việc có thể chạy trong <code>setup()</code>. Sau khi hoàn thành, ESP32 vào Deep Sleep nên <code>loop()</code> có thể không cần chạy lặp liên tục như các ứng dụng Arduino thông thường.</p>
+<h3 id="v-sao-cn-timeout-khi-kt-ni-wifiapi">Vì sao cần timeout khi kết nối WiFi/API?</h3><p>Nếu không có timeout, thiết bị có thể bị treo lâu khi mạng lỗi. Timeout giúp thiết bị chuyển sang xử lý lỗi hoặc ngủ để tiết kiệm pin.</p>
+<h3 id="v-sao-cn-parse-json">Vì sao cần parse JSON?</h3><p>API trả dữ liệu dạng JSON, firmware cần tách các trường như nhiệt độ, độ ẩm, mưa, gió để hiển thị.</p>
+<h2 id="57-cu-hi-v-dashboard-ci-tin">5.7. Câu hỏi về dashboard cải tiến</h2><h3 id="influxdb-dng-lm-g">InfluxDB dùng để làm gì?</h3><p>InfluxDB là cơ sở dữ liệu chuỗi thời gian, phù hợp lưu dữ liệu cảm biến theo timestamp.</p>
+<h3 id="grafana-dng-lm-g">Grafana dùng để làm gì?</h3><p>Grafana dùng để trực quan hóa dữ liệu thành dashboard, biểu đồ và cảnh báo.</p>
+<h3 id="influxdb-v-grafana-khc-nhau-th-no">InfluxDB và Grafana khác nhau thế nào?</h3><p>InfluxDB lưu dữ liệu, Grafana hiển thị dữ liệu. Grafana thường lấy dữ liệu từ InfluxDB để vẽ biểu đồ.</p>
+<h3 id="phn-dashboard-c-phi-chc-nng-gc-khng">Phần dashboard có phải chức năng gốc không?</h3><p>Có thể trình bày là hướng cải tiến/mở rộng sau khi thiết bị gốc đã hoạt động, giúp tăng khả năng giám sát từ xa.</p>
+<hr>
+<h1 id="6-nhng-cu-hi-kh-v-cch-tr-li-an-ton">6. Những câu hỏi khó và cách trả lời an toàn</h1><h2 id="61-ti-sao-bo-co-cn-hnh-pcb3d-c">6.1. “Tại sao báo cáo còn hình PCB/3D cũ?”</h2><p>Trả lời nên trung thực:</p>
+<pre><code class="hljs text">Trong quá trình kiểm thử, em đã cải tiến khối nguồn từ phương án ổn áp 3.3V ban đầu sang phương án MT3608 nâng áp lên 5V để hệ thống ổn định hơn.
+Phần schematic và nội dung đã được cập nhật theo phương án mới, còn một số hình PCB/3D có thể chưa đồng bộ hoàn toàn do thay đổi ở giai đoạn cuối.
+Khi trình bày, em sẽ nêu rõ đây là cải tiến sau kiểm thử thực tế, không phải nguyên lý hoạt động cuối cùng của mạch.</code></pre><h2 id="62-ngun-dng-mt3608-ri-qua-ams1117-c-hiu-sut-thp-khng">6.2. “Nguồn dùng MT3608 rồi qua AMS1117 có hiệu suất thấp không?”</h2><pre><code class="hljs text">Có, hiệu suất chưa tối ưu vì nâng lên 5V rồi hạ xuống 3.3V qua ổn áp tuyến tính sẽ có tổn hao.
+Tuy nhiên với nguyên mẫu, phương án này giúp ESP32 DevKit hoạt động ổn định và dễ triển khai.
+Nếu tối ưu sản phẩm, em sẽ dùng buck-boost hoặc regulator 3.3V hiệu suất cao cấp trực tiếp cho ESP32.</code></pre><h2 id="63-ti-sao-khng-dng-cm-bin-ngoi-tri-tht">6.3. “Tại sao không dùng cảm biến ngoài trời thật?”</h2><pre><code class="hljs text">Vì phạm vi đồ án tập trung vào thiết bị hiển thị trong nhà, sử dụng API giúp giảm độ phức tạp về chống nước, cấp nguồn và truyền dữ liệu từ ngoài trời.
+Hướng phát triển tiếp là bổ sung node cảm biến ngoài trời để dữ liệu thực tế hơn.</code></pre><h2 id="64-d-liu-api-c-ng-tin-khng">6.4. “Dữ liệu API có đáng tin không?”</h2><pre><code class="hljs text">API Open-Meteo cung cấp dữ liệu tham khảo theo vị trí địa lý và phù hợp cho nguyên mẫu.
+Tuy nhiên nó không thay thế hoàn toàn cảm biến tại chỗ.
+Vì vậy em kết hợp API ngoài trời với BME280 trong nhà để người dùng có cả hai góc nhìn.</code></pre><h2 id="65-adc-esp32-c-pin-c-chnh-xc-khng">6.5. “ADC ESP32 đọc pin có chính xác không?”</h2><pre><code class="hljs text">ADC ESP32 chỉ phù hợp ước lượng mức pin, không phải đo chính xác cao.
+Em dùng cầu chia áp để đưa điện áp về mức an toàn, sau đó có thể hiệu chỉnh bằng đồng hồ đo thực tế.
+Nếu cần chính xác hơn, nên dùng IC đo pin chuyên dụng như INA219, MAX17048 hoặc mạch fuel gauge.</code></pre><h2 id="66-nu-wifi-yu-th-thit-b-c-tn-pin-hn-khng">6.6. “Nếu WiFi yếu thì thiết bị có tốn pin hơn không?”</h2><pre><code class="hljs text">Có. Khi WiFi yếu hoặc kết nối lâu, ESP32 phải bật radio lâu hơn, làm tăng thời gian active và tăng dòng trung bình.
+Vì vậy firmware cần timeout kết nối để tránh treo lâu và tiết kiệm pin.</code></pre><h2 id="67-v-sao-dng-chu-k-15-pht">6.7. “Vì sao dùng chu kỳ 15 phút?”</h2><pre><code class="hljs text">Thời tiết không thay đổi quá nhanh trong vài giây, nên cập nhật liên tục là không cần thiết.
+Chu kỳ 15 phút cân bằng giữa độ mới của dữ liệu và thời lượng pin.
+Nếu cần theo dõi thời tiết nhanh hơn, có thể giảm chu kỳ nhưng pin sẽ hao hơn.</code></pre><h2 id="68-nu-mn-hnh-e-ink-gi-hnh-khi-mt-in-th-c-gy-hiu-nhm-khng">6.8. “Nếu màn hình E-Ink giữ hình khi mất điện thì có gây hiểu nhầm không?”</h2><pre><code class="hljs text">Có thể. Vì E-Ink giữ hình ngay cả khi thiết bị tắt, người dùng có thể nhìn thấy dữ liệu cũ.
+Do đó giao diện nên hiển thị thời gian cập nhật cuối cùng để người dùng biết dữ liệu có mới hay không.</code></pre><h2 id="69-h-thng-c-an-ton-pin-khng">6.9. “Hệ thống có an toàn pin không?”</h2><pre><code class="hljs text">Hệ thống dùng module TP4056 có chức năng sạc pin Li-Po.
+Nếu module có bảo vệ, nó hỗ trợ chống quá sạc, quá xả và quá dòng.
+Tuy nhiên khi hoàn thiện, vẫn cần chọn pin tốt, dây nối chắc, tránh chập mạch và thiết kế vỏ an toàn.</code></pre><h2 id="610-ti-sao-khng-dng-esp32-chy-lin-tc-v-cp-nht-real-time">6.10. “Tại sao không dùng ESP32 chạy liên tục và cập nhật real-time?”</h2><pre><code class="hljs text">Vì mục tiêu là thiết bị dùng pin và hiển thị thời tiết, không phải thiết bị real-time.
+Chạy liên tục sẽ tốn pin hơn nhiều.
+Deep Sleep phù hợp hơn vì dữ liệu thời tiết chỉ cần cập nhật định kỳ.</code></pre><hr>
+<h1 id="7-cng-thc-v-con-s-cn-nh">7. Công thức và con số cần nhớ</h1><h2 id="71-cng-thc-cu-chia-p-c-pin">7.1. Công thức cầu chia áp đọc pin</h2><pre><code class="hljs text">V_ADC = V_BAT * R8 / (R7 + R8)</code></pre><p>Với R7 = R8 = 100k:</p>
+<pre><code class="hljs text">V_ADC = V_BAT / 2
+V_BAT = V_ADC * 2</code></pre><p>Nếu ADC 12 bit, tham chiếu xấp xỉ 3.3V:</p>
+<pre><code class="hljs text">V_BAT ≈ raw * 6.6 / 4095</code></pre><h2 id="72-cng-thc-dng-trung-bnh">7.2. Công thức dòng trung bình</h2><pre><code class="hljs text">I_avg = (I_active * t_active + I_sleep * t_sleep) / T_cycle</code></pre><h2 id="73-cng-thc-thi-lng-pin">7.3. Công thức thời lượng pin</h2><pre><code class="hljs text">T_pin ≈ Capacity_mAh / I_avg_mA</code></pre><h2 id="74-in-p-pin-li-po-1-cell">7.4. Điện áp pin Li-Po 1 cell</h2><table>
+<thead>
+<tr>
+<th>Trạng thái</th>
+<th align="right">Điện áp xấp xỉ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Đầy</td>
+<td align="right">4.2V</td>
+</tr>
+<tr>
+<td>Danh định</td>
+<td align="right">3.7V</td>
+</tr>
+<tr>
+<td>Gần cạn</td>
+<td align="right">3.0V - 3.3V</td>
+</tr>
+</tbody></table>
+<h2 id="75-chu-k-cp-nht">7.5. Chu kỳ cập nhật</h2><pre><code class="hljs text">15 phút = 900 giây</code></pre><p>Đây là chu kỳ hợp lý cho thời tiết vì cân bằng giữa dữ liệu mới và tiết kiệm pin.</p>
+<hr>
+<h1 id="8-cc-on-tr-li-nn-luyn-ni">8. Các đoạn trả lời nên luyện nói</h1><h2 id="81-gii-thiu-ti-trong-1-pht">8.1. Giới thiệu đề tài trong 1 phút</h2><pre><code class="hljs text">Đề tài của em là thiết kế thiết bị hiển thị thời tiết sử dụng ESP32 và màn hình E-Ink.
+Thiết bị đo thông tin môi trường trong nhà bằng cảm biến BME280, gồm nhiệt độ, độ ẩm và áp suất.
+Đồng thời ESP32 kết nối WiFi để lấy dữ liệu thời tiết ngoài trời từ Open-Meteo API.
+Các dữ liệu này được hiển thị trên màn hình E-Ink 2.9 inch, phù hợp với thiết bị dùng pin vì màn hình giữ hình mà gần như không tiêu thụ điện.
+Hệ thống có khối nguồn dùng pin Li-Po, TP4056 để sạc, MT3608 để nâng áp và sử dụng Deep Sleep để tiết kiệm năng lượng.
+Sau kiểm thử, thiết bị đáp ứng được các chức năng chính và có thể mở rộng thêm dashboard giám sát từ xa bằng InfluxDB và Grafana.</code></pre><h2 id="82-trnh-by-khi-ngun">8.2. Trình bày khối nguồn</h2><pre><code class="hljs text">Khối nguồn bắt đầu từ pin Li-Po 1 cell.
+Pin được sạc qua module TP4056, sau đó đi qua công tắc nguồn.
+Điện áp pin được đưa vào module MT3608 để nâng lên 5V cấp cho chân VIN của ESP32 DevKit.
+Trên board ESP32 có mạch ổn áp tạo 3.3V cấp cho ESP32 và các ngoại vi.
+Em chọn phương án này sau khi kiểm thử thấy phương án cấp 3.3V trực tiếp chưa ổn định khi ESP32 bật WiFi.</code></pre><h2 id="83-trnh-by-phn-mm">8.3. Trình bày phần mềm</h2><pre><code class="hljs text">Firmware của em hoạt động theo chu kỳ.
+Khi ESP32 thức dậy, chương trình khởi tạo cảm biến và màn hình, kết nối WiFi, đồng bộ thời gian, đọc BME280 và gọi Open-Meteo API.
+Sau đó firmware phân tích dữ liệu JSON, cập nhật nội dung lên màn hình E-Ink, rồi cấu hình timer hoặc nút nhấn để đánh thức và đưa ESP32 vào Deep Sleep.
+Cách làm này giúp tiết kiệm năng lượng vì ESP32 chỉ hoạt động trong thời gian ngắn mỗi chu kỳ.</code></pre><h2 id="84-trnh-by-kt-qu-kim-th">8.4. Trình bày kết quả kiểm thử</h2><pre><code class="hljs text">Em kiểm thử theo từng khối và theo toàn hệ thống.
+Kết quả cho thấy thiết bị kết nối WiFi, lấy dữ liệu API, đọc cảm biến BME280, hiển thị E-Ink và Deep Sleep được.
+Sai số cảm biến ở mức chấp nhận được cho nguyên mẫu, nhưng vẫn chịu ảnh hưởng bởi vị trí đặt cảm biến và nhiệt từ board ESP32.
+Về năng lượng, do ESP32 ngủ phần lớn thời gian nên dòng trung bình giảm đáng kể so với chạy liên tục.</code></pre><h2 id="85-trnh-by-hn-ch">8.5. Trình bày hạn chế</h2><pre><code class="hljs text">Hạn chế của đồ án là phần nguồn chưa tối ưu như sản phẩm thương mại vì vẫn dùng ESP32 DevKit, MT3608 và AMS1117 nên còn dòng tĩnh và tổn hao.
+BME280 cũng có thể bị ảnh hưởng bởi nhiệt nếu đặt gần ESP32.
+Ngoài ra dữ liệu ngoài trời phụ thuộc Internet và API.
+Trong hướng phát triển tiếp, em sẽ tối ưu mạch nguồn, bố trí cảm biến tốt hơn, thiết kế vỏ bảo vệ và bổ sung dashboard hoặc cảm biến ngoài trời thật.</code></pre><hr>
+<h1 id="9-bn-lin-h-gia-4-chng">9. Bản đồ liên hệ giữa 4 chương</h1><div data-diagram-engine="mermaid" class="diagram-viewer mermaid-container is-loading"><div role="status" class="diagram-status"><span aria-hidden="true" class="diagram-status-spinner"></span><span>Rendering Mermaid…</span></div><div data-original-code="flowchart%20TD%0A%20%20%20%20C1%5BCh%C6%B0%C6%A1ng%201%3A%20V%C3%AC%20sao%20l%C3%A0m%20%C4%91%E1%BB%81%20t%C3%A0i%3F%5D%20--%3E%20C2%5BCh%C6%B0%C6%A1ng%202%3A%20D%C3%B9ng%20c%C3%B4ng%20ngh%E1%BB%87%20g%C3%AC%3F%5D%0A%20%20%20%20C2%20--%3E%20C3%5BCh%C6%B0%C6%A1ng%203%3A%20Thi%E1%BA%BFt%20k%E1%BA%BF%20v%C3%A0%20tri%E1%BB%83n%20khai%20ra%20sao%3F%5D%0A%20%20%20%20C3%20--%3E%20C4%5BCh%C6%B0%C6%A1ng%204%3A%20K%E1%BA%BFt%20qu%E1%BA%A3%20th%E1%BB%B1c%20t%E1%BA%BF%20th%E1%BA%BF%20n%C3%A0o%3F%5D%0A%0A%20%20%20%20C1%20--%3E%20A%5BV%E1%BA%A5n%20%C4%91%E1%BB%81%3A%20c%E1%BA%A7n%20xem%20th%E1%BB%9Di%20ti%E1%BA%BFt%20nhanh%2C%20ti%E1%BB%87n%2C%20ti%E1%BA%BFt%20ki%E1%BB%87m%20%C4%91i%E1%BB%87n%5D%0A%20%20%20%20C2%20--%3E%20B%5BGi%E1%BA%A3i%20ph%C3%A1p%3A%20ESP32%2C%20BME280%2C%20E-Ink%2C%20API%2C%20Deep%20Sleep%5D%0A%20%20%20%20C3%20--%3E%20D%5BHi%E1%BB%87n%20th%E1%BB%B1c%3A%20m%E1%BA%A1ch%20ngu%E1%BB%93n%2C%20pinout%2C%20firmware%2C%20PCB%5D%0A%20%20%20%20C4%20--%3E%20E%5B%C4%90%C3%A1nh%20gi%C3%A1%3A%20ch%E1%BB%A9c%20n%C4%83ng%20%C4%91%E1%BA%A1t%2C%20c%C3%B2n%20h%E1%BA%A1n%20ch%E1%BA%BF%20v%C3%A0%20h%C6%B0%E1%BB%9Bng%20c%E1%BA%A3i%20ti%E1%BA%BFn%5D" id="mermaid-diagram-atpxri2zb" class="diagram-surface mermaid">flowchart TD
+    C1[Chương 1: Vì sao làm đề tài?] --&gt; C2[Chương 2: Dùng công nghệ gì?]
+    C2 --&gt; C3[Chương 3: Thiết kế và triển khai ra sao?]
+    C3 --&gt; C4[Chương 4: Kết quả thực tế thế nào?]
+
+    C1 --&gt; A[Vấn đề: cần xem thời tiết nhanh, tiện, tiết kiệm điện]
+    C2 --&gt; B[Giải pháp: ESP32, BME280, E-Ink, API, Deep Sleep]
+    C3 --&gt; D[Hiện thực: mạch nguồn, pinout, firmware, PCB]
+    C4 --&gt; E[Đánh giá: chức năng đạt, còn hạn chế và hướng cải tiến]</div></div><p>Cách nối logic khi trình bày:</p>
+<pre><code class="hljs text">Chương 1 nêu nhu cầu và mục tiêu.
+Từ mục tiêu tiết kiệm điện và hiển thị thụ động, chương 2 chọn E-Ink, ESP32 và Deep Sleep.
+Từ các lựa chọn đó, chương 3 thiết kế mạch, firmware và nguyên mẫu.
+Cuối cùng chương 4 kiểm thử để chứng minh hệ thống hoạt động và chỉ ra điểm cần cải tiến.</code></pre><hr>
+<h1 id="10-checklist-trc-khi-i-vn-p">10. Checklist trước khi đi vấn đáp</h1><p>Trước khi thi, bạn nên tự trả lời được các câu sau:</p>
+<ul>
+<li>Em làm đề tài này để giải quyết vấn đề gì?</li>
+<li>Vì sao chọn ESP32?</li>
+<li>Vì sao chọn E-Ink?</li>
+<li>Vì sao chọn BME280?</li>
+<li>Đường nguồn đi như thế nào?</li>
+<li>Vì sao chuyển từ HT7333 sang MT3608?</li>
+<li>I2C khác SPI thế nào?</li>
+<li>Open-Meteo API trả dữ liệu gì?</li>
+<li>JSON là gì?</li>
+<li>Deep Sleep hoạt động ra sao?</li>
+<li>ESP32 thức dậy bằng cách nào?</li>
+<li>Mức pin được đo như thế nào?</li>
+<li>Vì sao cần cầu chia áp?</li>
+<li>Buzzer dùng transistor để làm gì?</li>
+<li>Thiết bị đã kiểm thử những gì?</li>
+<li>Sai số cảm biến đến từ đâu?</li>
+<li>Công thức tính dòng trung bình là gì?</li>
+<li>Hạn chế lớn nhất là gì?</li>
+<li>Nếu phát triển tiếp sẽ làm gì?</li>
+</ul>
+<p>Nếu trả lời được các câu này bằng lời của bạn, bạn đã nắm phần lớn nội dung chương 1 đến chương 4.</p>
+<hr>
+<h1 id="11-mu-cu-x-l-khi-khng-chc-p-n">11. Mẫu câu xử lý khi không chắc đáp án</h1><p>Không nên im lặng hoặc đoán bừa. Có thể dùng các mẫu sau:</p>
+<pre><code class="hljs text">Theo phần em triển khai, em hiểu là...</code></pre><pre><code class="hljs text">Trong phạm vi nguyên mẫu của em, em xử lý theo hướng...</code></pre><pre><code class="hljs text">Nếu xét ở mức sản phẩm hoàn chỉnh thì điểm này cần tối ưu thêm...</code></pre><pre><code class="hljs text">Kết quả thực nghiệm của em cho thấy..., tuy nhiên để kết luận chính xác hơn cần đo thêm...</code></pre><pre><code class="hljs text">Phần này em chưa triển khai sâu, nhưng hướng cải tiến phù hợp là...</code></pre><p>Những câu này giúp bạn trả lời trung thực, vẫn giữ được tư duy kỹ thuật và không bị rơi vào thế bị động.</p>
+<hr>
+<h1 id="12-kt-lun-n-tp">12. Kết luận ôn tập</h1><p>Tinh thần chính của đồ án là:</p>
+<pre><code class="hljs text">Một thiết bị thời tiết cá nhân dùng ESP32, kết hợp dữ liệu cảm biến trong nhà và API ngoài trời,
+hiển thị trên E-Ink để tiết kiệm điện, vận hành theo chu kỳ bằng Deep Sleep,
+được kiểm thử thực tế và có hướng cải tiến lên dashboard giám sát từ xa.</code></pre><p>Khi vấn đáp, bạn nên thể hiện rằng:</p>
+<ul>
+<li>Bạn hiểu bài toán.</li>
+<li>Bạn hiểu vì sao chọn từng linh kiện.</li>
+<li>Bạn biết mạch hoạt động theo luồng nào.</li>
+<li>Bạn nhận ra hạn chế của thiết kế.</li>
+<li>Bạn có khả năng cải tiến dựa trên kết quả kiểm thử.</li>
+</ul>
+<p>Đó là điều giám khảo thường đánh giá cao hơn việc học thuộc lòng từng dòng trong báo cáo.</p>
+
+  </article>
+      <script>
+      function fitMarkdownExportToContent() {
+          var article = document.querySelector('.markdown-body');
+          if (!article) return;
+
+          article.style.width = '';
+          article.style.maxWidth = '980px';
+
+          var overflow = article.scrollWidth - article.clientWidth;
+          if (overflow <= 1) return;
+
+          var styles = window.getComputedStyle(article);
+          var paddingLeft = parseFloat(styles.paddingLeft) || 0;
+          var paddingRight = parseFloat(styles.paddingRight) || 0;
+          var borderRight = parseFloat(styles.borderRightWidth) || 0;
+          var borderLeft = parseFloat(styles.borderLeftWidth) || 0;
+          var boxSizing = styles.boxSizing;
+
+          var requiredWidth = boxSizing === 'border-box'
+              ? Math.ceil(article.scrollWidth + borderLeft + borderRight)
+              : Math.ceil(article.scrollWidth - paddingLeft - paddingRight);
+
+          article.style.width = requiredWidth + 'px';
+          article.style.maxWidth = 'none';
+      }
+
+      function queueMarkdownExportFit() {
+          window.requestAnimationFrame(function () {
+              window.requestAnimationFrame(fitMarkdownExportToContent);
+          });
+      }
+
+      window.addEventListener('load', function () {
+          var mathReady = Promise.resolve();
+          var article = document.querySelector('.markdown-body');
+          if (article && window.MutationObserver) {
+              new MutationObserver(queueMarkdownExportFit).observe(article, {
+                  childList: true,
+                  subtree: true
+              });
+          }
+          if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+              mathReady = window.MathJax.typesetPromise().catch(function (err) {
+                  console.warn('MathJax typeset failed:', err);
+              });
+          }
+          if (window.mermaid) {
+              try {
+                  window.mermaid.initialize({ startOnLoad: true, theme: 'dark', gantt: { useWidth: 1200 } });
+              } catch (e) {
+                  console.warn('Mermaid initialization failed:', e);
+              }
+          }
+          if (window.ABCJS) {
+              try {
+                  var abcNodes = document.querySelectorAll('.abc-notation');
+                  abcNodes.forEach(function(node) {
+                      var code = decodeURIComponent(node.getAttribute('data-original-code') || '');
+                      if (code) {
+                          ABCJS.renderAbc(node.id, code, { responsive: 'resize' });
+                      }
+                      var container = node.closest('.abc-container');
+                      if (container) container.classList.remove('is-loading');
+                  });
+              } catch (e) {
+                  console.warn('ABCJS rendering failed:', e);
+              }
+          }
+          mathReady.finally(queueMarkdownExportFit);
+          queueMarkdownExportFit();
+      });
+      window.addEventListener('resize', queueMarkdownExportFit);
+  </script>
+</body>
+</html>

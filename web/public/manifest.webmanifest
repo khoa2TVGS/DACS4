@@ -1,0 +1,9 @@
+{
+  "name": "AtmosStation DACS4 Weather Console",
+  "short_name": "AtmosStation",
+  "description": "Smart Portable Weather Station telemetry, E-Ink mirror, and pull-on-wake hardware control",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F6F3",
+  "theme_color": "#0E5A8A"
+}

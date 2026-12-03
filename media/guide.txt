@@ -1,0 +1,21 @@
+write: vs5huVBLMJHwdu_T1wik9DwFMhkiUJyK7wP7EpCblCshZAfruU9-Rc8MN0a6MT4O9Fj2Wd_ZABAJNzoi4yo2vQ==
+read : UX3C_whdvoASs4oWZZTmflzG468i-dLypPP43F85ciAb_dLx0Vwkc3ZrImvZoCKAlvhpONaUHHLdln80LGQ8qA==
+
+INFLUXDB_URL    = https://eu-central-1-1.aws.cloud2.influxdata.com
+INFLUXDB_ORG    = 72796a24d91ea09c
+INFLUXDB_BUCKET = weather_station
+INFLUXDB_TOKEN  = U5IIvxkDSfbEnbu_KRrVAIEuDa9KpVbKi_Xvu_5KaFSHkl7ht4wShG4SLgVHDPQ2bzl3ucU_trRB6CLqIZxGWA==
+
+Test
+$INFLUX_URL = "https://eu-central-1-1.aws.cloud2.influxdata.com"
+$INFLUXDB_ORG = "72796a24d91ea09c"
+$BUCKET = "weather_station"
+$TOKEN = "vs5huVBLMJHwdu_T1wik9DwFMhkiUJyK7wP7EpCblCshZAfruU9-Rc8MN0a6MT4O9Fj2Wd_ZABAJNzoi4yo2vQ=="
+
+$body = "weather_station,device=pc_test,location=da_nang outdoor_temp=28.5,indoor_temp=30.2,battery_pct=85i,wifi_rssi=-52i,data_ok=true " + [int][double]::Parse((Get-Date -UFormat %s))
+
+Invoke-RestMethod `
+  -Method Post `
+  -Uri "$INFLUX_URL/api/v2/write?bucket=$BUCKET&precision=s" `
+  -Headers @{ Authorization = "Token $TOKEN"; "Content-Type" = "text/plain; charset=utf-8" } `
+  -Body $body

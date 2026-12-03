@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark';
+    } catch {}
+  </script>
+  <title>AtmosStation Weather Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E5A8A'/%3E%3Cpath d='M9 21h14M11 16a5 5 0 0 1 10 0' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-wordmark">AtmosStation</a>
+        <span class="station-meta" id="header-meta">Da Nang, syncing</span>
+      </div>
+
+      <nav class="topbar-controls" aria-label="Station controls">
+        <fieldset class="segmented" aria-label="History time range">
+          <legend class="visually-hidden">History time range</legend>
+          <input type="radio" name="range" id="range-6h" value="6h">
+          <label for="range-6h">6h</label>
+          <input type="radio" name="range" id="range-24h" value="24h" checked>
+          <label for="range-24h">24h</label>
+          <input type="radio" name="range" id="range-7d" value="7d">
+          <label for="range-7d">7d</label>
+        </fieldset>
+
+        <button type="button" class="btn-primary" id="open-settings">Device settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="workbench" aria-labelledby="live-heading">
+      <div class="readout-zone">
+        <div class="section-head">
+          <h1 id="live-heading" class="section-title">Current climate</h1>
+          <span class="meta-text" id="data-source-note">Local store</span>
+        </div>
+
+        <div class="climate-split">
+          <article class="climate-column" aria-label="Indoor BME280 readings">
+            <h2 class="column-label">Indoor sensor (BME280)</h2>
+            <p class="hero-reading"><span id="indoor-temp">--.-</span><span class="unit">&deg;C</span></p>
+            <p class="reading-sub" id="indoor-comfort">Calculating room comfort</p>
+            <dl class="metric-list">
+              <div><dt>Humidity</dt><dd id="indoor-hum">--%</dd></div>
+              <div><dt>Pressure</dt><dd id="indoor-press">----.- hPa</dd></div>
+              <div><dt>Dew point</dt><dd id="dew-point">--.- &deg;C</dd></div>
+              <div><dt>Heat index</dt><dd id="heat-index">--.- &deg;C</dd></div>
+              <div><dt>Next hour est.</dt><dd id="next-hour-temp">--.- &deg;C</dd></div>
+              <div><dt>Thermal offset</dt><dd id="thermal-delta">--.- &deg;C</dd></div>
+            </dl>
+          </article>
+
+          <article class="climate-column" aria-label="Outdoor Open-Meteo readings">
+            <h2 class="column-label">Outdoor feed (Open-Meteo)</h2>
+            <p class="hero-reading"><span id="outdoor-temp">--.-</span><span class="unit">&deg;C</span></p>
+            <p class="reading-sub" id="outdoor-desc">Loading forecast</p>
+            <dl class="metric-list">
+              <div><dt>Feels like</dt><dd id="apparent-temp">--.- &deg;C</dd></div>
+              <div><dt>Humidity</dt><dd id="outdoor-hum">--%</dd></div>
+              <div><dt>Rain</dt><dd id="rain-mm">--.- mm</dd></div>
+              <div><dt>Cloud cover</dt><dd id="cloud-cover">--%</dd></div>
+              <div><dt>Wind</dt><dd id="wind-speed">--.- m/s</dd></div>
+              <div><dt>Direction</dt><dd id="wind-dir">--</dd></div>
+            </dl>
+          </article>
+        </div>
+
+        <div class="insights-strip" aria-labelledby="insights-heading">
+          <h2 id="insights-heading" class="column-label">Barometer and threshold alerts</h2>
+          <p class="forecast-line" id="baro-forecast">Analyzing 3-hour barometric trend</p>
+          <ul class="alert-list" id="alert-list">
+            <li class="alert-nominal">All readings within configured limits.</li>
+          </ul>
+        </div>
+      </div>
+
+      <aside class="hardware-zone" aria-labelledby="hardware-heading">
+        <div class="section-head">
+          <h2 id="hardware-heading" class="section-title">E-Ink hardware mirror</h2>
+          <span class="meta-text" id="config-version">Config v1</span>
+        </div>
+
+        <div class="eink-bezel">
+          <div class="eink-screen">
+            <canvas id="eink-canvas" width="888" height="384" aria-label="Live preview of 296 by 128 monochrome E-Ink weather display"></canvas>
+          </div>
+          <p class="eink-caption">WeAct 2.9 in SSD1680 (296x128) rendered from active telemetry</p>
+        </div>
+
+        <dl class="hardware-grid">
+          <div><dt>Battery</dt><dd id="hw-battery">--%</dd></div>
+          <div><dt>WiFi RSSI</dt><dd id="hw-rssi">-- dBm</dd></div>
+          <div><dt>Boot cycles</dt><dd id="hw-boots">--</dd></div>
+          <div><dt>Wake source</dt><dd id="hw-wake">--</dd></div>
+          <div><dt>Sleep cycle</dt><dd id="hw-sleep">15 min</dd></div>
+          <div><dt>Last sync</dt><dd id="hw-sync">--:--</dd></div>
+        </dl>
+
+        <div class="hardware-action-row">
+          <button type="button" class="btn-secondary" id="simulate-wake">Simulate ESP32 wake</button>
+          <span class="meta-text" id="simulate-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <details class="esp-contract">
+          <summary>ESP-IDF pull-on-wake JSON contract</summary>
+          <p class="contract-hint">Fetch on wake via <code>GET /api/device/weather_station_01/config</code>, post via <code>POST /api/device/weather_station_01/telemetry</code>, or set <code>web/.env</code> for InfluxDB Cloud.</p>
+          <pre id="config-json" class="contract-code"></pre>
+        </details>
+      </aside>
+    </section>
+
+    <section class="trends-section" aria-labelledby="trends-heading">
+      <div class="section-head trends-head">
+        <div>
+          <h2 id="trends-heading" class="section-title">Telemetry history</h2>
+          <p class="meta-text" id="chart-summary">Comparing indoor BME280 against outdoor conditions</p>
+        </div>
+
+        <fieldset class="segmented" aria-label="Chart metric">
+          <legend class="visually-hidden">Chart metric</legend>
+          <input type="radio" name="metric" id="metric-temp" value="temp" checked>
+          <label for="metric-temp">Temperature</label>
+          <input type="radio" name="metric" id="metric-hum" value="humidity">
+          <label for="metric-hum">Humidity</label>
+          <input type="radio" name="metric" id="metric-press" value="pressure">
+          <label for="metric-press">Pressure</label>
+        </fieldset>
+      </div>
+
+      <div class="chart-stage">
+        <div class="chart-legend" id="chart-legend"></div>
+        <div class="chart-canvas-wrap">
+          <svg id="trend-svg" viewBox="0 0 920 280" role="img" aria-label="Time-series environmental telemetry chart"></svg>
+          <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="log-section" aria-labelledby="readings-caption">
+      <div class="section-head">
+        <h2 class="section-title">Recorded wake cycles</h2>
+        <a id="export-csv" class="text-link" href="/api/export.csv?range=24h">Download CSV</a>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="readings-caption" class="table-wrapper">
+        <table class="readings-table">
+          <caption id="readings-caption" class="visually-hidden">Recent ESP32 weather station telemetry records</caption>
+          <thead>
+            <tr>
+              <th scope="col">Time (GMT+7)</th>
+              <th scope="col">Indoor</th>
+              <th scope="col">Outdoor</th>
+              <th scope="col">Humidity (In / Out)</th>
+              <th scope="col">Pressure</th>
+              <th scope="col">Rain / Wind</th>
+              <th scope="col">Battery</th>
+              <th scope="col">Wake</th>
+            </tr>
+          </thead>
+          <tbody id="readings-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h1 id="settings-title" class="dialog-title">Device settings and preferences</h1>
+      <button type="button" class="btn-ghost" id="close-settings" aria-label="Close settings">Close</button>
+    </div>
+
+    <form id="settings-form">
+      <div class="form-section">
+        <h2 class="form-heading">Pull-on-wake station config</h2>
+        <p class="form-intro">Saved here and downloaded by ESP32 on its next wake cycle.</p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="cfg-city">City label</label>
+            <span id="cfg-city-hint" class="hint">1 to 24 ASCII characters for E-Ink header</span>
+            <input id="cfg-city" name="city" type="text" required minlength="1" maxlength="24" autofocus aria-describedby="cfg-city-hint" data-error="cfg-city-error">
+            <div id="cfg-city-error" class="error-msg">Error: Enter a city name between 1 and 24 characters.</div>
+          </div>
+
+          <div class="field">
+            <label for="cfg-sleep">Deep sleep interval (minutes)</label>
+            <span id="cfg-sleep-hint" class="hint">Integer from 1 to 1440 (default 15)</span>
+            <input id="cfg-sleep" name="sleep_min" type="number" required min="1" max="1440" step="1" aria-describedby="cfg-sleep-hint" data-error="cfg-sleep-error">
+            <div id="cfg-sleep-error" class="error-msg">Error: Enter a whole number from 1 to 1440 minutes.</div>
+          </div>
+
+          <div class="field">
+            <label for="cfg-lat">Latitude</label>
+            <span id="cfg-lat-hint" class="hint">Decimal degrees, -90 to 90</span>
+            <input id="cfg-lat" name="lat" type="number" required min="-90" max="90" step="0.0001" aria-describedby="cfg-lat-hint" data-error="cfg-lat-error">
+            <div id="cfg-lat-error" class="error-msg">Error: Latitude must be between -90 and 90.</div>
+          </div>
+
+          <div class="field">
+            <label for="cfg-lon">Longitude</label>
+            <span id="cfg-lon-hint" class="hint">Decimal degrees, -180 to 180</span>
+            <input id="cfg-lon" name="lon" type="number" required min="-180" max="180" step="0.0001" aria-describedby="cfg-lon-hint" data-error="cfg-lon-error">
+            <div id="cfg-lon-error" class="error-msg">Error: Longitude must be between -180 and 180.</div>
+          </div>
+        </div>
+
+        <div class="field field-full">
+          <label for="cfg-note">Custom E-Ink footer advice (optional)</label>
+          <span id="cfg-note-hint" class="hint">Leave blank for automatic barometer advice; max 42 ASCII chars</span>
+          <input id="cfg-note" name="eink_note" type="text" maxlength="42" pattern="[ -~]*" aria-describedby="cfg-note-hint" data-error="cfg-note-error">
+          <div id="cfg-note-error" class="error-msg">Error: Use plain ASCII characters, up to 42 characters.</div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="form-heading">Alert thresholds</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="th-temp">Max indoor temp (&deg;C)</label>
+            <span id="th-temp-hint" class="hint">Range: 10 to 60 &deg;C</span>
+            <input id="th-temp" name="max_indoor_temp" type="number" required min="10" max="60" step="0.5" aria-describedby="th-temp-hint" data-error="th-temp-error">
+            <div id="th-temp-error" class="error-msg">Error: Enter a temperature between 10 and 60 &deg;C.</div>
+          </div>
+
+          <div class="field">
+            <label for="th-hum">Max indoor humidity (%)</label>
+            <span id="th-hum-hint" class="hint">Mold warning limit, 20 to 100%</span>
+            <input id="th-hum" name="max_indoor_humidity" type="number" required min="20" max="100" step="1" aria-describedby="th-hum-hint" data-error="th-hum-error">
+            <div id="th-hum-error" class="error-msg">Error: Enter a percentage between 20 and 100.</div>
+          </div>
+
+          <div class="field">
+            <label for="th-bat">Low battery warning (%)</label>
+            <span id="th-bat-hint" class="hint">Range: 5 to 90%</span>
+            <input id="th-bat" name="min_battery_pct" type="number" required min="5" max="90" step="1" aria-describedby="th-bat-hint" data-error="th-bat-error">
+            <div id="th-bat-error" class="error-msg">Error: Enter a battery level between 5 and 90%.</div>
+          </div>
+
+          <div class="field">
+            <label for="th-press">3-hour pressure drop (hPa)</label>
+            <span id="th-press-hint" class="hint">Storm warning sensitivity, 0.5 to 15 hPa</span>
+            <input id="th-press" name="pressure_drop_hpa" type="number" required min="0.5" max="15" step="0.1" aria-describedby="th-press-hint" data-error="th-press-error">
+            <div id="th-press-error" class="error-msg">Error: Enter a value between 0.5 and 15 hPa.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <fieldset class="theme-fieldset">
+          <legend class="form-heading">Console color scheme</legend>
+          <p class="form-intro">The E-Ink hardware mirror always stays in reflective paper light mode.</p>
+          <div class="radio-row">
+            <label class="radio-choice">
+              <input type="radio" name="theme" value="system">
+              <span id="theme-system-label">System</span>
+            </label>
+            <label class="radio-choice">
+              <input type="radio" name="theme" value="light">
+              <span>Light</span>
+            </label>
+            <label class="radio-choice">
+              <input type="radio" name="theme" value="dark">
+              <span>Dark</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="dialog-footer">
+        <span id="form-status" class="meta-text" role="status" aria-live="polite"></span>
+        <div class="dialog-actions">
+          <button type="button" class="btn-secondary" id="cancel-settings">Cancel</button>
+          <button type="submit" class="btn-primary">Save config</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
