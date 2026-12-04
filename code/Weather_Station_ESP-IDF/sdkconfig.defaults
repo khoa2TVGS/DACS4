@@ -1,0 +1,11 @@
+# ESP32-WROOM-32D (esp32dev) has 4MB flash; use 1.5MB app partition for WiFi + TLS
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# Main task needs extra stack for WiFi + mbedTLS HTTPS requests (InfluxDB Cloud)
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Allow primary + fallback NTP server (pool.ntp.org + time.nist.gov)
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+# Send NTP query immediately on deep-sleep wake instead of random 0-5s backoff
+CONFIG_LWIP_SNTP_STARTUP_DELAY=n
